@@ -1,0 +1,145 @@
+/* RISEUP — Agency Partnership Proposal. A4 landscape, print-first. */
+@font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Medium.ttf"); font-weight: 500 700; }
+@font-face { font-family: "Noto Sans Armenian"; src: url("assets/fonts/NotoSansArmenian-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Noto Sans Armenian"; src: url("assets/fonts/NotoSansArmenian-Medium.ttf"); font-weight: 500 700; }
+
+:root {
+  --ink: #0b0b0c; --ink-2: #2a2a2c; --muted: #6b6b70; --faint: #a4a4a8;
+  --line: #e7e6e3; --paper: #f5f4f1; --white: #ffffff;
+  --accent: #ff5b14; --accent-soft: #fff0e8;
+}
+@page { size: 297mm 210mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #d9d9d9; }
+body { font-family: "Geist", "Noto Sans Armenian", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; font-feature-settings: "ss01"; }
+body.hy { font-family: "Noto Sans Armenian", "Geist", system-ui, sans-serif; }
+
+.page { width: 297mm; height: 210mm; position: relative; overflow: hidden; background: var(--white); margin: 0 auto 10mm; page-break-after: always; break-after: page; }
+@media print { html, body { background: none; } .page { margin: 0; } }
+.pad { position: absolute; inset: 0; padding: 17mm 20mm 15mm; display: flex; flex-direction: column; }
+
+/* running header / footer on inner pages */
+.top { display: flex; align-items: center; justify-content: space-between; font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.top img { height: 9mm; }
+.top .sec { display: flex; align-items: center; gap: 3mm; }
+.top .sec b { color: var(--accent); font-weight: 600; }
+.foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 8pt; color: var(--faint); padding-top: 4mm; border-top: 1px solid var(--line); }
+
+.eyebrow { font-size: 9pt; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 3mm; }
+.eyebrow::before { content: ""; width: 2.4mm; height: 2.4mm; background: var(--accent); display: inline-block; }
+h2 { font-size: 25pt; line-height: 1.12; font-weight: 600; letter-spacing: -.015em; margin-top: 4mm; max-width: 200mm; }
+.hy h2 { font-size: 22pt; letter-spacing: 0; line-height: 1.2; }
+.lead { font-size: 11.5pt; line-height: 1.55; color: var(--ink-2); max-width: 175mm; margin-top: 4mm; }
+
+/* ---------- cover ---------- */
+.cover { background: var(--ink); color: var(--white); }
+.cover .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 14mm 14mm; mask-image: radial-gradient(ellipse at 78% 60%, #000 10%, transparent 70%); }
+.cover .glow { position: absolute; right: -40mm; bottom: -70mm; width: 200mm; height: 160mm; background: radial-gradient(closest-side, rgba(255,91,20,.32), transparent); }
+.cover .mark { position: absolute; right: 16mm; top: 50mm; width: 86mm; opacity: .96; }
+.cover .logo { height: 17mm; }
+.cover .eyebrow { margin-top: 28mm; }
+.cover h1 { font-size: 36pt; line-height: 1.06; font-weight: 600; letter-spacing: -.02em; margin-top: 5mm; max-width: 158mm; }
+.hy .cover h1 { font-size: 29pt; line-height: 1.18; letter-spacing: 0; max-width: 160mm; }
+.cover .msg { margin-top: 7mm; font-size: 13pt; line-height: 1.45; color: var(--white); max-width: 150mm; }
+.cover .msg span { color: var(--accent); }
+.cover .desc { margin-top: 5mm; font-size: 10.5pt; line-height: 1.6; color: rgba(255,255,255,.66); max-width: 140mm; }
+.cover .cfoot { margin-top: auto; display: flex; gap: 10mm; font-size: 8.5pt; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.cover .cfoot b { color: var(--white); font-weight: 500; }
+
+/* ---------- services ---------- */
+.svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 8mm; }
+.svc .card { border: 1px solid var(--line); border-radius: 3mm; padding: 5.5mm 6mm; background: var(--white); }
+.svc .num { font-size: 8.5pt; color: var(--accent); font-weight: 600; letter-spacing: .1em; }
+.svc h3 { font-size: 12.5pt; font-weight: 600; margin-top: 2.5mm; line-height: 1.25; }
+.hy .svc h3 { font-size: 11.5pt; }
+.svc p { font-size: 9.3pt; line-height: 1.5; color: var(--muted); margin-top: 2mm; }
+.split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12mm; align-items: end; }
+.note { font-size: 9pt; color: var(--muted); line-height: 1.5; border-left: 2px solid var(--accent); padding-left: 4mm; }
+
+/* ---------- partnership models ---------- */
+.models { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-top: 8mm; }
+.model { border-radius: 4mm; padding: 8mm 8mm 7mm; position: relative; display: flex; flex-direction: column; }
+.model.dark { background: var(--ink); color: var(--white); }
+.model.light { background: var(--paper); }
+.model .idx { font-size: 30pt; font-weight: 600; color: var(--accent); line-height: 1; }
+.model h3 { font-size: 15pt; font-weight: 600; margin-top: 4mm; letter-spacing: .01em; }
+.hy .model h3 { font-size: 13.5pt; }
+.model .sum { font-size: 10.3pt; line-height: 1.55; margin-top: 3mm; opacity: .86; }
+.model ul { list-style: none; margin-top: 5mm; display: grid; gap: 2.2mm; }
+.model li { font-size: 9.6pt; display: flex; gap: 2.5mm; align-items: baseline; }
+.model li::before { content: ""; width: 1.6mm; height: 1.6mm; background: var(--accent); flex: none; transform: translateY(-.4mm); }
+.roles { margin-top: 5mm; padding-top: 4mm; border-top: 1px solid rgba(128,128,128,.25); display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; font-size: 8.8pt; line-height: 1.45; }
+.roles b { display: block; font-size: 7.8pt; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 1mm; font-weight: 600; }
+.model.dark .roles span { color: rgba(255,255,255,.75); }
+.model.light .roles span { color: var(--ink-2); }
+
+/* ---------- work examples ---------- */
+.work { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 5mm; margin-top: 7mm; }
+.shot { border-radius: 3mm; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.ex .frame { height: 56mm; }
+.ex .frame.stack { display: grid; grid-template-columns: 1fr 34mm; gap: 3mm; }
+.ex .tag { margin-top: 4mm; display: inline-block; font-size: 7.6pt; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: 1.2mm 2.4mm; border-radius: 1.2mm; background: var(--accent-soft); color: #b8400c; }
+.ex .tag.live { background: var(--ink); color: var(--white); }
+.ex h3 { font-size: 12pt; font-weight: 600; margin-top: 2.5mm; line-height: 1.3; }
+.hy .ex h3 { font-size: 11pt; }
+.ex p { font-size: 9.2pt; line-height: 1.5; color: var(--muted); margin-top: 1.8mm; }
+
+/* ---------- process + benefits + cta ---------- */
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 7mm; position: relative; }
+.steps::before { content: ""; position: absolute; left: 4mm; right: 4mm; top: 4mm; height: 1px; background: var(--line); }
+.step { padding-right: 5mm; position: relative; }
+.step .dot { width: 8mm; height: 8mm; border-radius: 50%; background: var(--ink); color: var(--white); display: grid; place-items: center; font-size: 9pt; font-weight: 600; position: relative; }
+.step:first-child .dot { background: var(--accent); }
+.step h4 { font-size: 10.6pt; font-weight: 600; margin-top: 3.5mm; line-height: 1.3; }
+.hy .step h4 { font-size: 9.8pt; }
+.step p { font-size: 8.6pt; color: var(--muted); line-height: 1.45; margin-top: 1.5mm; }
+.bottom { display: grid; grid-template-columns: 1fr 1.05fr; gap: 7mm; margin-top: 8mm; }
+.benefits { background: var(--paper); border-radius: 3.5mm; padding: 6mm 7mm; }
+.benefits h3, .cta h3 { font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.benefits ul { list-style: none; margin-top: 3.5mm; display: grid; gap: 2.3mm; }
+.benefits li { font-size: 10pt; display: flex; gap: 3mm; align-items: baseline; line-height: 1.35; }
+.benefits li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+.trust { font-size: 8.8pt; color: var(--muted); line-height: 1.5; margin-top: 4mm; padding-top: 3.5mm; border-top: 1px solid var(--line); }
+.cta { background: var(--ink); color: var(--white); border-radius: 3.5mm; padding: 6mm 7mm; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.cta .glow { position: absolute; right: -30mm; bottom: -40mm; width: 100mm; height: 80mm; background: radial-gradient(closest-side, rgba(255,91,20,.35), transparent); }
+.cta h3 { color: rgba(255,255,255,.55); }
+.cta .big { font-size: 22pt; font-weight: 600; line-height: 1.12; margin-top: 3mm; letter-spacing: -.01em; }
+.hy .cta .big { font-size: 18pt; letter-spacing: 0; line-height: 1.22; }
+.cta .big span { color: var(--accent); }
+.contacts { margin-top: auto; display: grid; grid-template-columns: auto 1fr; gap: 1.6mm 5mm; font-size: 9.6pt; position: relative; }
+.contacts dt { color: rgba(255,255,255,.5); font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; padding-top: .6mm; }
+.contacts dd { color: var(--white); }
+.contacts a { color: var(--white); text-decoration: none; }
+
+/* page 2: heading left, lead right */
+.intro2 { display: grid; grid-template-columns: 1fr 1.05fr; gap: 12mm; margin-top: 9mm; align-items: end; }
+.intro2 .lead { margin-top: 0; font-size: 10.8pt; }
+.intro2 .note { margin-top: 3.5mm; }
+.svc { margin-top: 9mm; }
+
+/* Armenian is ~25% longer: tighter type scale */
+.hy .eyebrow { letter-spacing: .08em; }
+.hy .top { letter-spacing: .06em; }
+.hy h2 { font-size: 19pt; }
+.hy .intro2 .lead { font-size: 10pt; line-height: 1.55; }
+.hy .svc .card { padding: 5mm 5.5mm; }
+.hy .svc h3 { font-size: 10.8pt; }
+.hy .svc p { font-size: 8.7pt; line-height: 1.5; }
+.hy .models { margin-top: 6mm; }
+.hy .model { padding: 7mm 7.5mm 6mm; }
+.hy .model .idx { font-size: 26pt; }
+.hy .model .sum { font-size: 9.6pt; }
+.hy .model li { font-size: 9.1pt; }
+.hy .roles { font-size: 8.4pt; }
+.hy .steps { margin-top: 6mm; }
+.hy .step p { font-size: 8.2pt; }
+.hy .bottom { margin-top: 6mm; }
+.hy .benefits li { font-size: 9.4pt; }
+.hy .trust { font-size: 8.3pt; }
+.hy .cta .big { font-size: 16pt; }
+.hy .contacts { font-size: 9.2pt; }
+.hy .ex p { font-size: 8.7pt; }
+.hy .cover .eyebrow { letter-spacing: .1em; }
+.cover .msg span { white-space: nowrap; }
