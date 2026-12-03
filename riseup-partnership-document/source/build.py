@@ -69,15 +69,26 @@ CONTENT = {
             "note": "Հավելագնի, ուղղորդման վարձատրության և վճարման պայմանները համաձայնեցվում են յուրաքանչյուր գործընկերոջ հետ առանձին։",
         },
         "p4": {
-            "sec": "Մեր աշխատանքները",
-            "eyebrow": "Մեր ստեղծածը",
-            "h2": "Իրական կայք և գործող համակարգեր, որոնք մենք ենք կառուցել",
-            "items": [
-                ("live", "Գործող կայք", "riseup-group.com", "Մեր սեփական կայքը՝ երեք լեզվով, ինտերակտիվ 3D տեսարանով, ծառայությունների, օրինակների և գների էջերով։", "site-hy.jpg", None),
-                ("demo", "Ցուցադրական համակարգ", "Առցանց պատվերներ և խոհանոցի էկրան", "Պատվերը QR կոդով կամ կայքից ակնթարթորեն հասնում է խոհանոցի էկրանին, իսկ հաճախորդը տեսնում է կարգավիճակը իրական ժամանակում։", "kds.jpg", "dining-mobile.jpg"),
-                ("demo", "Ցուցադրական համակարգ", "AI օգնական և կառավարման վահանակ", "Բոլոր ալիքների հաղորդագրությունները մեկ տեղում, AI-ի պատրաստած պատասխանի սևագիր, որը հաստատում է աշխատակիցը, և կառավարման վահանակ։", "inbox.jpg", None),
+            "sec": "Գներ",
+            "eyebrow": "Գործընկերային գներ",
+            "h2": "Ծառայություններ և գործընկերային գներ",
+            "lead": "Մոտավոր գործընկերային գների միջակայքեր։ Դրանք վերջնական գնառաջարկ չեն։",
+            "col_service": "Ծառայություն", "col_price": "Մոտավոր արժեք",
+            "prices": [
+                ("Լենդինգ էջ", "Մեկ էջ՝ ծառայության, ապրանքի կամ արշավի համար", "120 000 – 180 000 ֏"),
+                ("Կորպորատիվ կայք", "Բազմաէջ, բազմալեզու ընկերության կայք", "250 000 – 350 000 ֏"),
+                ("AI ադմինիստրատոր", "Պատասխաններ, գրանցումներ և պատվերներ զրույցներում", "180 000 – 300 000 ֏"),
+                ("Բիզնես գործընթացների ավտոմատացում", "Ծանուցումներ, հիշեցումներ, հաշվետվություններ, ինտեգրացիաներ", "250 000 – 400 000 ֏"),
+                ("Առցանց պատվերների համակարգ", "Պատվերների ընդունում, կարգավիճակներ և կառավարում", "250 000 – 450 000 ֏"),
+                ("CRM / հայտերի կառավարում", "Հայտեր, հաճախորդներ, կարգավիճակներ և հաջորդ քայլեր", "300 000 – 450 000 ֏"),
+                ("Անհատական կառավարման վահանակ", "Վերլուծություն և կառավարում՝ հաճախորդի տվյալներով", "500 000 – 800 000 ֏"),
             ],
-            "note": "Ցուցադրական համակարգերը RISEUP-ի մշակումներ են՝ օրինակային տվյալներով։ Դրանք հաճախորդի նախագծեր չեն և ցույց են տալիս, թե ինչ կարող ենք կառուցել ձեր հաճախորդների համար։",
+            "models_title": "Ինչպես է կիրառվում գինը",
+            "wl_title": "«Սպիտակ պիտակ» (White Label)",
+            "wl": "Համաձայնեցված գործընկերային գնին դուք ավելացնում եք ձեր առևտրային հավելագինը և հաճախորդին ներկայացնում ձեր վերջնական գինը։",
+            "ref_title": "Ուղղորդում",
+            "ref": "Ուղղորդման վարձատրությունը համաձայնեցվում է անհատապես՝ յուրաքանչյուր գործընկերոջ հետ։",
+            "note": "Նշված գները նախնական են։ Վերջնական արժեքը որոշվում է հաճախորդի պահանջները, ֆունկցիոնալությունը և նախագծի ծավալը գնահատելուց հետո։ Գործընկերների համար գործում են անհատական գնային պայմաններ։",
         },
         "p5": {
             "sec": "Աշխատանքի ընթացք",
@@ -146,15 +157,26 @@ CONTENT = {
             "note": "Margins, referral commissions and payment terms are agreed individually with each partner.",
         },
         "p4": {
-            "sec": "Our work",
-            "eyebrow": "What we have built",
-            "h2": "A live website and working systems we have built",
-            "items": [
-                ("live", "Live website", "riseup-group.com", "Our own website in three languages, with an interactive 3D scene and pages for services, examples and pricing.", "site-en.jpg", None),
-                ("demo", "Demo system", "Online ordering & kitchen display", "Orders placed via QR code or the website reach the kitchen display instantly, and the customer sees the status in real time.", "kds.jpg", "dining-mobile.jpg"),
-                ("demo", "Demo system", "AI assistant & management dashboard", "Messages from every channel in one inbox, AI-drafted replies approved by a staff member, and a management dashboard.", "inbox.jpg", None),
+            "sec": "Pricing",
+            "eyebrow": "Partner pricing",
+            "h2": "Services & Partner Pricing",
+            "lead": "Approximate partner price ranges. They are not final quotations.",
+            "col_service": "Service", "col_price": "Approximate price",
+            "prices": [
+                ("Landing Page", "A single page for a service, product or campaign", "AMD 120,000 – 180,000"),
+                ("Corporate Website", "Multi-page, multilingual company website", "AMD 250,000 – 350,000"),
+                ("AI Administrator", "Replies, bookings and orders in chat channels", "AMD 180,000 – 300,000"),
+                ("Business Automation", "Notifications, reminders, reports and integrations", "AMD 250,000 – 400,000"),
+                ("Online Ordering System", "Order intake, statuses and order management", "AMD 250,000 – 450,000"),
+                ("CRM / Lead Management", "Leads, customers, statuses and next steps", "AMD 300,000 – 450,000"),
+                ("Custom Dashboard", "Analytics and management built on the client's data", "AMD 500,000 – 800,000"),
             ],
-            "note": "The demo systems were developed by RISEUP and use sample data. They are not client projects; they show what we can build for your clients.",
+            "models_title": "How pricing works",
+            "wl_title": "White Label",
+            "wl": "You add your own commercial margin to the agreed partner price and quote your final price to the client.",
+            "ref_title": "Referral",
+            "ref": "The referral commission is agreed individually with each partner.",
+            "note": "Prices are indicative and depend on project scope, functionality, and client requirements. Special partner pricing is available and agreed individually.",
         },
         "p5": {
             "sec": "How we work",
@@ -197,10 +219,7 @@ def render(c):
         bullets = "".join(f"<li>{escape(b)}</li>" for b in m["bullets"])
         models += f'''<div class="model {cls}"><div class="idx">{i:02d}</div><h3>{escape(m["title"])}</h3><p class="sum">{escape(m["sum"])}</p><ul>{bullets}</ul>
           <div class="roles"><div><b>{escape(p3["you"])}</b><span>{escape(m["you"])}</span></div><div><b>{escape(p3["we"])}</b><span>{escape(m["we"])}</span></div></div></div>'''
-    work = ""
-    for kind, tag, title, text, img, img2 in p4["items"]:
-        frame = f'<div class="frame stack"><div class="shot"><img src="assets/img/{img}" alt=""></div><div class="shot"><img src="assets/img/{img2}" alt=""></div></div>' if img2 else f'<div class="frame shot"><img src="assets/img/{img}" alt=""></div>'
-        work += f'<div class="ex">{frame}<span class="tag {"live" if kind == "live" else ""}">{escape(tag)}</span><h3>{escape(title)}</h3><p>{escape(text)}</p></div>'
+    rows = "".join(f'<tr><td><b>{escape(n)}</b><span>{escape(d)}</span></td><td class="pr">{escape(pr)}</td></tr>' for n, d, pr in p4["prices"])
     steps = "".join(f'<div class="step"><div class="dot">{i}</div><h4>{escape(t)}</h4><p>{escape(d)}</p></div>' for i, (t, d) in enumerate(p5["steps"], 1))
     benefits = "".join(f"<li>{escape(b)}</li>" for b in p5["benefits"])
     L = p5["labels"]
@@ -237,9 +256,16 @@ def render(c):
 
 <section class="page"><div class="pad">
   {top(c, 4, p4["sec"])}
-  <div style="margin-top:9mm"><div class="eyebrow">{escape(p4["eyebrow"])}</div><h2>{escape(p4["h2"])}</h2></div>
-  <div class="work">{work}</div>
-  <p class="note" style="margin-top:6mm">{escape(p4["note"])}</p>
+  <div class="intro2"><div><div class="eyebrow">{escape(p4["eyebrow"])}</div><h2>{escape(p4["h2"])}</h2></div><div><p class="lead">{escape(p4["lead"])}</p></div></div>
+  <div class="pricing">
+    <table class="prices"><thead><tr><th>{escape(p4["col_service"])}</th><th class="pr">{escape(p4["col_price"])}</th></tr></thead><tbody>{rows}</tbody></table>
+    <aside class="howprice">
+      <h3>{escape(p4["models_title"])}</h3>
+      <div class="pm dark"><div class="idx">01</div><b>{escape(p4["wl_title"])}</b><p>{escape(p4["wl"])}</p></div>
+      <div class="pm"><div class="idx">02</div><b>{escape(p4["ref_title"])}</b><p>{escape(p4["ref"])}</p></div>
+      <p class="pnote">{escape(p4["note"])}</p>
+    </aside>
+  </div>
   {foot(c)}
 </div></section>
 
