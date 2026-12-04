@@ -41,6 +41,7 @@
   "exclude": [
     "node_modules",
     "reels",
-    "business-os"
+    "business-os",
+    "revenue-desk"
   ]
 }

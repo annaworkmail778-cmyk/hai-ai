@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
     "reels/**",
     // Hotel OS demo app (own package.json and tooling).
     "business-os/**",
+    "revenue-desk/**",
     // Alternate build output (NEXT_DIST_DIR, see next.config.ts).
     ".next-*/**",
   ]),
