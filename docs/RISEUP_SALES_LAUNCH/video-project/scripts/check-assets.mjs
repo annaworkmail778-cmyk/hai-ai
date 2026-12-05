@@ -1,4 +1,4 @@
-// Scans ../video-assets against src/timeline.json, parses the SRT files and writes
+// Scans ../video-assets against src/timeline.json, writes the SRT files from the timeline cues and writes
 // src/generated/assets.json (read by the compositions). Prints what is present,
 // what falls back to a real UI still, and what is missing.
 //
@@ -29,27 +29,16 @@ const duration = (p) => {
   }
 };
 
-const toSec = (t) => {
-  const [h, m, rest] = t.split(":");
-  const [s, ms] = rest.split(",");
-  return +h * 3600 + +m * 60 + +s + +ms / 1000;
+const srtTime = (t) => {
+  const ms = Math.round(t * 1000);
+  const p = (n, w = 2) => String(n).padStart(w, "0");
+  return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`;
 };
-const parseSrt = (file) => {
-  const path = join(kitDir, file);
-  if (!existsSync(path)) return [];
-  return readFileSync(path, "utf8")
-    .replace(/\r/g, "")
-    .trim()
-    .split(/\n\n+/)
-    .map((block) => {
-      const lines = block.split("\n");
-      const time = lines.find((l) => l.includes("-->"));
-      if (!time) return null;
-      const [a, b] = time.split("-->").map((x) => toSec(x.trim()));
-      return { start: a, end: b, text: lines.slice(lines.indexOf(time) + 1).join("\n") };
-    })
-    .filter(Boolean);
-};
+// Subtitle cues live in timeline.json, relative to each scene's voiceover start.
+const buildCues = (video) =>
+  video.scenes.flatMap((scene) => (scene.cues ?? []).map(([a, b, text]) => ({ start: +(scene.start + scene.vo.at + a).toFixed(3), end: +(scene.start + scene.vo.at + b).toFixed(3), text })));
+const writeSrt = (file, cues) =>
+  writeFileSync(join(kitDir, file), cues.map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(c.end)}\n${c.text}\n`).join("\n"));
 
 const files = new Set();
 const durations = {};
@@ -61,7 +50,7 @@ for (const name of ["demo", "reel"]) {
   const required = !only || only === name;
   console.log(`\n== ${name.toUpperCase()} (${video.width}×${video.height}) ==`);
   for (const scene of video.scenes) {
-    console.log(`\n  ${scene.id}  ${scene.start}s → ${scene.start + scene.dur}s`);
+    console.log(`\n  ${scene.id}  ${scene.start}s → ${+(scene.start + scene.dur).toFixed(2)}s`);
     if (has(scene.vo.src)) {
       files.add(scene.vo.src);
       const d = duration(scene.vo.src);
@@ -77,7 +66,11 @@ for (const name of ["demo", "reel"]) {
     for (const clip of scene.clips) {
       if (has(clip.src)) {
         files.add(clip.src);
-        console.log(`    ✓ ${clip.kind.padEnd(9)} ${clip.src}`);
+        const len = durations[clip.src] ?? (durations[clip.src] = duration(clip.src));
+        const need = (clip.startFrom ?? 0) + (clip.dur + timeline.crossfade) * (clip.rate ?? 1);
+        const short = len && need > len + 0.01 ? `  ⚠ needs ${need.toFixed(2)}s of a ${len.toFixed(2)}s file: lower "rate" or "dur"` : "";
+        if (short) warnings.push(`${clip.src} too short for its slot in ${scene.id}`);
+        console.log(`    ✓ ${clip.kind.padEnd(9)} ${clip.src}${clip.startFrom != null ? ` @${clip.startFrom}s` : ""}${short}`);
       } else if (clip.fallback && has(clip.fallback)) {
         files.add(clip.fallback);
         console.log(`    ~ ${clip.kind.padEnd(9)} ${clip.src}  → using real UI still ${clip.fallback}`);
@@ -92,16 +85,19 @@ for (const name of ["demo", "reel"]) {
   }
 }
 
-for (const p of ["logos/riseup-mark-transparent.svg", timeline.music.src]) {
+for (const fx of [...(timeline.demo.fx ?? []), ...(timeline.reel.fx ?? [])]) if (has(fx.src)) files.add(fx.src);
+for (const p of ["logos/riseup-r-on-dark.png", "logos/riseup-r-on-light.png", timeline.music.src]) {
   if (has(p)) files.add(p);
   else if (p === timeline.music.src) warnings.push(`no music bed at ${p} (video will have voice only)`);
 }
 
-const subtitles = { demo: parseSrt(timeline.demo.subtitles), reel: parseSrt(timeline.reel.subtitles) };
+const subtitles = { demo: buildCues(timeline.demo), reel: buildCues(timeline.reel) };
+writeSrt(timeline.demo.subtitles, subtitles.demo);
+writeSrt(timeline.reel.subtitles, subtitles.reel);
 mkdirSync(join(root, "src/generated"), { recursive: true });
 writeFileSync(join(root, "src/generated/assets.json"), JSON.stringify({ files: [...files].sort(), durations, subtitles }, null, 2));
 
-console.log(`\nSubtitles: demo ${subtitles.demo.length} cues, reel ${subtitles.reel.length} cues (timings are estimates until synced to the real VO).`);
+console.log(`\nSubtitles: demo ${subtitles.demo.length} cues, reel ${subtitles.reel.length} cues (written to ../${timeline.demo.subtitles} and ../${timeline.reel.subtitles}).`);
 if (warnings.length) console.log(`\nWarnings:\n  - ${warnings.join("\n  - ")}`);
 if (problems.length) {
   console.log(`\nMissing (${problems.length}). Missing items render as a red "MISSING" slate, never as placeholder footage:\n  - ${problems.join("\n  - ")}`);

@@ -61,7 +61,8 @@ WAV 48 kHz (կամ MP3 ≥192 kbps. այդ դեպքում փոխեք ընդլա�
 
 | Պանակ | Ինչ կա |
 |---|---|
-| `logos/` | `riseup-mark.svg/.png`, `riseup-mark-transparent.svg/.png`, `riseup-lockup-dark.svg/.png` |
+| `logos/` | RISEUP-ի իրական լոգոն. `riseup-logo-black-bg.png`, `riseup-logo-white-bg.png` (բնօրինակներ), `riseup-r-on-dark.png` (թափանցիկ, մուգ ֆոնի համար), `riseup-r-on-light.png` (թափանցիկ, բաց ֆոնի համար), նաև `-256` փոքր տարբերակներ |
+| `fonts/` | Հավելվածի տառատեսակները (Inter, Noto Sans Armenian), որ տեսանյութը համապատասխանի ապրանքին |
 | `references/ui-stills/` | 9 իրական էկրանի նկար (2880×1800, ներկայացման ռեժիմ) |
 
 ## 6. Արդյունք → `exports/`
@@ -79,3 +80,17 @@ riseup-video-assets.zip
 └── music/bed.mp3
 ```
 Կարելի է ուղարկել մասերով (օր.՝ նախ ձայնը, հետո AI կադրերը)։ Եթե ZIP-ը շատ մեծ է (>100 MB), ձայնագրությունները էքսպորտ արեք H.264 ~20 Mbps։
+
+---
+
+## Ինչ է օգտագործվել վերջնական մոնտաժում (2026-12-05)
+
+| Տեսակ | Ֆայլ | Նշում |
+|---|---|---|
+| Էկրանի ձայնագրություն, desktop | `screen-recordings/demo/D-UI-full.mp4` | Մեկ շարունակական ձայնագրություն (89 վ), վերաէնկոդավորված 2016×1266, 30 fps։ Կադրերը կտրված են `timeline.json`-ում (`startFrom`) |
+| Էկրանի ձայնագրություն, mobile | `screen-recordings/reel/R-UI-full.mp4` | 27 վ, 664×1438, 30 fps |
+| AI B-roll | `ai-generated/demo-16x9/D-S*.mp4`, `ai-generated/reel-9x16/R-S*.mp4` | Վերանվանված ըստ սցենաների |
+| Անցումներ | `ai-generated/transitions/T01…T03-*-9x16.mp4` | Օգտագործվել են T01 (demo + reel) և T02 (reel)՝ «screen» խառնմամբ |
+| Ձայն | `voiceover/{demo,reel,short}/*.mp3` | Տեսարանների տևողությունները հարմարեցված են իրական ձայնին |
+| Լոգո | `logos/riseup-r-on-dark.png`, `logos/riseup-r-on-light.png` | Ձայնագրություններում հին նշանը ծածկված է իրական լոգոյով (`video-project/scripts/make-logo-patch.py`) |
+| Երաժշտություն | `music/bed.mp3` | **Դեռ չկա.** ավելացնելուց հետո `npm run render:*` |

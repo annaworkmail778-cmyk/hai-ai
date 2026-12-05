@@ -99,9 +99,8 @@ function Brand() {
   const { t } = useI18n();
   return (
     <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-md">
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink text-white">
-        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden><path d="M5 18 12 6l7 12" fill="none" stroke="#f2651c" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/riseup-r.png" alt="" width={36} height={32} className="h-8 w-9 shrink-0 object-contain" />
       <span className="min-w-0 leading-tight">
         <span className="block text-sm font-bold tracking-[0.08em] text-ink">{t.app.brand}</span>
         <span className="block truncate text-xs text-muted">{t.app.product}</span>

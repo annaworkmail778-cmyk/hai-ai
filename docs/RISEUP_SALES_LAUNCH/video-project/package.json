@@ -11,13 +11,15 @@
     "prestill:closing": "node scripts/check-assets.mjs >/dev/null",
     "still:closing": "remotion still src/index.ts DemoVideo out/closing-check.png --frame=2600",
     "prerender:demo": "node scripts/check-assets.mjs --strict demo",
-    "render:demo": "remotion render src/index.ts DemoVideo ../video-assets/exports/riseup-demo-hy-1080p.mp4 --codec=h264 --crf=16",
+    "render:demo": "remotion render src/index.ts DemoVideo out/riseup-demo-hy-1080p.raw.mp4 --codec=h264 --crf=16 --audio-bitrate=320k && node scripts/loudnorm.mjs out/riseup-demo-hy-1080p.raw.mp4 ../video-assets/exports/riseup-demo-hy-1080p.mp4",
     "prerender:demo-clean": "node scripts/check-assets.mjs --strict demo",
-    "render:demo-clean": "remotion render src/index.ts DemoVideoNoSubs ../video-assets/exports/riseup-demo-hy-1080p-clean.mp4 --codec=h264 --crf=16",
+    "render:demo-clean": "remotion render src/index.ts DemoVideoNoSubs out/riseup-demo-hy-1080p-clean.raw.mp4 --codec=h264 --crf=16 --audio-bitrate=320k && node scripts/loudnorm.mjs out/riseup-demo-hy-1080p-clean.raw.mp4 ../video-assets/exports/riseup-demo-hy-1080p-clean.mp4",
     "prerender:reel": "node scripts/check-assets.mjs --strict reel",
-    "render:reel": "remotion render src/index.ts Reel ../video-assets/exports/riseup-reel-hy.mp4 --codec=h264 --crf=16",
+    "render:reel": "remotion render src/index.ts Reel out/riseup-reel-hy.raw.mp4 --codec=h264 --crf=16 --audio-bitrate=320k && node scripts/loudnorm.mjs out/riseup-reel-hy.raw.mp4 ../video-assets/exports/riseup-reel-hy.mp4",
     "prerender:reel-clean": "node scripts/check-assets.mjs --strict reel",
-    "render:reel-clean": "remotion render src/index.ts ReelNoSubs ../video-assets/exports/riseup-reel-hy-clean.mp4 --codec=h264 --crf=16"
+    "render:reel-clean": "remotion render src/index.ts ReelNoSubs out/riseup-reel-hy-clean.raw.mp4 --codec=h264 --crf=16 --audio-bitrate=320k && node scripts/loudnorm.mjs out/riseup-reel-hy-clean.raw.mp4 ../video-assets/exports/riseup-reel-hy-clean.mp4",
+    "render:cover": "remotion still src/index.ts ReelCover ../video-assets/exports/riseup-reel-cover.png",
+    "logo-patch": "python3 scripts/make-logo-patch.py"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

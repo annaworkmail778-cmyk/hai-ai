@@ -1,4 +1,4 @@
-// Renders the deck and the one-pager to PDF (and PNG previews), plus PNG logos. Needs Playwright with Chromium.
+// Renders the deck and the one-pager to PDF (and PNG previews). Needs Playwright with Chromium.
 // Usage: node render.js   (run from this folder)
 const path = require('path');
 const fs = require('fs');
@@ -28,15 +28,6 @@ const url = (f) => 'file://' + path.join(here, f);
   await page.pdf({ path: path.join(root, '04_ONE_PAGE_SALES_PROPOSAL.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
   await page.screenshot({ path: path.join(here, 'previews', 'one-pager.png'), fullPage: true });
 
-  // Logos as PNG (transparent background)
-  for (const name of ['riseup-mark', 'riseup-mark-transparent', 'riseup-lockup-dark']) {
-    const svg = path.join(root, 'video-assets', 'logos', name + '.svg');
-    const p = await browser.newPage();
-    await p.goto('file://' + svg);
-    const el = await p.$('svg');
-    await el.screenshot({ path: svg.replace(/\.svg$/, '.png'), omitBackground: true });
-    await p.close();
-  }
 
   await browser.close();
 })();

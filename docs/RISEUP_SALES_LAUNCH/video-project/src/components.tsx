@@ -1,11 +1,29 @@
 import React from "react";
-import { AbsoluteFill, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig, Easing } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import assets from "./generated/assets.json";
 import timeline from "./timeline.json";
+import logoPatch from "./logo-patch.json";
 
 export const INK = "#0d0e10";
-export const ACCENT = "#f2651c";
-export const FONT = 'Inter, "Noto Sans Armenian", "DejaVu Sans", Arial, sans-serif';
+export const ACCENT = "#ff5c16";
+export const FONT = 'Inter, "Noto Sans Armenian", sans-serif';
+const LOGO = "logos/riseup-r-on-dark.png";
+const LOGO_ON_LIGHT = "logos/riseup-r-on-light.png";
+const LOGO_RATIO = 607 / 541;
+
+// The app's own fonts (Inter + Noto Sans Armenian), so the video matches the product.
+const fontHandle = delayRender("Loading fonts");
+Promise.all(
+  [
+    ["Inter", "fonts/inter-latin-100-900.woff2"],
+    ["Noto Sans Armenian", "fonts/noto-sans-armenian-armenian-100-900.woff2"],
+  ].map(([family, file]) => new FontFace(family, `url(${staticFile(file)}) format("woff2")`, { weight: "100 900" }).load()),
+)
+  .then((faces) => {
+    faces.forEach((f) => document.fonts.add(f));
+    continueRender(fontHandle);
+  })
+  .catch(() => continueRender(fontHandle));
 
 const available = new Set<string>(assets.files);
 export const hasAsset = (p?: string) => !!p && available.has(p);
@@ -15,29 +33,37 @@ export type Clip = {
   dur: number;
   kind: "ai" | "ui" | "ui-mobile";
   startFrom?: number;
+  rate?: number;
   fallback?: string;
   optional?: boolean;
   dim?: number;
+  cut?: boolean;
+  label?: string;
   overlay?: "logo" | "closing" | "hook" | "cta-reel";
+  overlayTimes?: number[];
 };
 
-const fade = (frame: number, total: number, len = 8) =>
-  interpolate(frame, [0, len, total - len, total], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const ease = Easing.bezier(0.22, 1, 0.36, 1);
+const appear = (frame: number, at: number, len = 14, dy = 18) => ({
+  opacity: interpolate(frame, [at, at + len], [0, 1], clamp),
+  transform: `translateY(${interpolate(frame, [at, at + len], [dy, 0], { ...clamp, easing: ease })}px)`,
+});
 
 /** Dark charcoal backdrop with a restrained orange glow. Coded, not footage. */
 export const Backdrop: React.FC<{ vertical?: boolean }> = ({ vertical }) => {
   const frame = useCurrentFrame();
-  const drift = Math.sin(frame / 60) * 4;
+  const drift = Math.sin(frame / 70) * 4;
   return (
     <AbsoluteFill style={{ background: INK }}>
       <AbsoluteFill
         style={{
           background: vertical
-            ? `radial-gradient(ellipse 80% 40% at 50% ${78 + drift}%, rgba(242,101,28,.28), transparent 70%)`
-            : `radial-gradient(ellipse 50% 60% at ${82 + drift}% 110%, rgba(242,101,28,.30), transparent 70%)`,
+            ? `radial-gradient(ellipse 90% 45% at 50% ${85 + drift}%, rgba(255,92,22,.22), transparent 70%)`
+            : `radial-gradient(ellipse 55% 70% at ${85 + drift}% 115%, rgba(255,92,22,.22), transparent 70%)`,
         }}
       />
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 50% at 20% 0%, rgba(255,255,255,.05), transparent 70%)" }} />
     </AbsoluteFill>
   );
 };
@@ -53,116 +79,153 @@ export const MissingSlate: React.FC<{ path: string; kind: string }> = ({ path, k
   </AbsoluteFill>
 );
 
-const Media: React.FC<{ src: string; startFrom?: number; zoom?: boolean; fit?: "cover" | "contain" }> = ({ src, startFrom, zoom, fit = "cover" }) => {
+const isImage = (src: string) => /\.(png|jpe?g|webp)$/i.test(src);
+
+/** Full-frame AI footage with a slow push-in. */
+const Footage: React.FC<{ src: string; startFrom?: number; rate?: number }> = ({ src, startFrom, rate }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
-  const scale = zoom ? interpolate(frame, [0, durationInFrames], [1, 1.08], { easing: Easing.inOut(Easing.ease) }) : 1;
-  const style: React.CSSProperties = { width: "100%", height: "100%", objectFit: fit, objectPosition: "top left", transform: `scale(${scale})`, transformOrigin: "30% 20%" };
-  if (/\.(png|jpe?g|webp)$/i.test(src)) return <Img src={staticFile(src)} style={style} />;
-  return <OffthreadVideo src={staticFile(src)} startFrom={Math.round((startFrom ?? 0) * fps)} muted style={style} />;
+  const scale = interpolate(frame, [0, durationInFrames], [1.0, 1.06]);
+  const style: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover", transform: `scale(${scale})` };
+  if (isImage(src)) return <Img src={staticFile(src)} style={style} />;
+  return <OffthreadVideo src={staticFile(src)} startFrom={Math.round((startFrom ?? 0) * fps)} playbackRate={rate ?? 1} muted style={style} />;
 };
 
-/** Desktop UI recording framed as a floating window on the dark backdrop. */
-const UiWindow: React.FC<{ src: string; startFrom?: number }> = ({ src, startFrom }) => {
-  const { width, height } = useVideoConfig();
-  // Leave the bottom band free for subtitles and the honesty tag.
-  const h = height * 0.78;
-  const w = Math.min(width * 0.86, h * 1.6);
+type Patch = { width: number; height: number; fps: number; mark: number[]; crop: number[]; dimLogo: boolean; bg: number[][] };
+const patches = logoPatch as Record<string, Patch>;
+
+/**
+ * A screen recording laid out in its own pixel space (so the logo patch lines up),
+ * trimmed by `crop`, then scaled to fill `width`×`height`.
+ * The recordings predate the real logo in the app: the old mark is covered with the real one.
+ */
+const Recording: React.FC<{ src: string; startFrom?: number; rate?: number; width: number; height: number; zoom?: boolean }> = ({ src, startFrom = 0, rate = 1, width, height, zoom }) => {
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+  const p = patches[src];
+  if (!p) return <Footage src={src} startFrom={startFrom} rate={rate} />;
+  const [cl, ct, cr, cb] = p.crop;
+  const cw = p.width - cl - cr;
+  const ch = p.height - ct - cb;
+  const z = zoom ? interpolate(frame, [0, durationInFrames], [1, 1.035]) : 1;
+  const s = Math.max(width / cw, height / ch) * z;
+  const srcFrame = Math.min(p.bg.length - 1, Math.round(startFrom * p.fps + (frame / fps) * rate * p.fps));
+  const bg = p.bg[srcFrame];
+  const k = p.dimLogo ? Math.min(1, (bg[0] + bg[1] + bg[2]) / 3 / 255) : 1;
+  const [mx, my, mw, mh] = p.mark;
+  const lw = Math.min(mw, mh * LOGO_RATIO);
   return (
-    <AbsoluteFill>
-      <Backdrop />
-      <div
-        style={{
-          position: "absolute",
-          left: (width - w) / 2,
-          top: height * 0.05,
-          width: w,
-          height: h,
-          borderRadius: 24,
-          overflow: "hidden",
-          boxShadow: "0 40px 120px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08)",
-          background: "#f6f6f4",
-        }}
-      >
-        <Media src={src} startFrom={startFrom} zoom />
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: (width - cw * s) / 2, top: 0, width: cw, height: ch, transform: `scale(${s})`, transformOrigin: "0 0", overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: -cl, top: -ct, width: p.width, height: p.height }}>
+          {isImage(src) ? (
+            <Img src={staticFile(src)} style={{ width: "100%", height: "100%" }} />
+          ) : (
+            <OffthreadVideo src={staticFile(src)} startFrom={Math.round(startFrom * fps)} playbackRate={rate} muted style={{ width: "100%", height: "100%" }} />
+          )}
+          <div style={{ position: "absolute", left: mx - 2, top: my - 2, width: mw + 4, height: mh + 4, background: `rgb(${bg.join(",")})`, display: "grid", placeItems: "center" }}>
+            <Img src={staticFile(LOGO_ON_LIGHT)} style={{ width: lw, height: lw / LOGO_RATIO, filter: k < 0.99 ? `brightness(${k})` : undefined }} />
+          </div>
+        </div>
       </div>
-    </AbsoluteFill>
+    </div>
   );
 };
 
-/** Mobile UI recording (390×844) inside a simple phone outline for the Reel. */
-const PhoneFrame: React.FC<{ src: string; startFrom?: number }> = ({ src, startFrom }) => {
+/** Desktop recording as a floating window on the dark backdrop. */
+const UiWindow: React.FC<{ clip: Clip; src: string }> = ({ clip, src }) => {
   const { width, height } = useVideoConfig();
-  const w = width * 0.74;
-  const h = w * (844 / 390);
+  const p = patches[src];
+  const ratio = p ? (p.width - p.crop[0] - p.crop[2]) / (p.height - p.crop[1] - p.crop[3]) : 1.6;
+  const bar = 34;
+  const h = height * 0.78;
+  const w = (h - bar) * ratio;
+  const left = (width - w) / 2;
+  const top = height * 0.045;
   return (
     <AbsoluteFill>
-      <Backdrop vertical />
-      <div
-        style={{
-          position: "absolute",
-          left: (width - w) / 2,
-          top: (height - h) / 2 - 40,
-          width: w,
-          height: h,
-          borderRadius: 64,
-          padding: 14,
-          background: "#1c1d21",
-          boxShadow: "0 40px 120px rgba(0,0,0,.6), 0 0 0 2px rgba(255,255,255,.08)",
-        }}
-      >
-        <div style={{ width: "100%", height: "100%", borderRadius: 52, overflow: "hidden", background: "#f6f6f4" }}>
-          <Media src={src} startFrom={startFrom} />
+      <Backdrop />
+      <div style={{ position: "absolute", left, top, width: w, height: h, borderRadius: 18, overflow: "hidden", background: "#f6f6f4", boxShadow: "0 50px 140px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.10)" }}>
+        <div style={{ height: bar, background: "#1c1d21", display: "flex", alignItems: "center", gap: 9, paddingLeft: 16 }}>
+          {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+            <span key={c} style={{ width: 12, height: 12, borderRadius: 6, background: c, opacity: 0.9 }} />
+          ))}
+        </div>
+        <div style={{ position: "relative", width: w, height: h - bar }}>
+          {p ? <Recording src={src} startFrom={src === clip.src ? clip.startFrom : 0} rate={clip.rate} width={w} height={h - bar} zoom /> : <Footage src={src} />}
         </div>
       </div>
     </AbsoluteFill>
   );
 };
 
-export const ClipView: React.FC<{ clip: Clip; vertical?: boolean }> = ({ clip, vertical }) => {
-  const { durationInFrames } = useVideoConfig();
+export const PHONE = { width: 580, top: 345 };
+
+/** Mobile recording inside a phone outline for the Reel. */
+const PhoneFrame: React.FC<{ clip: Clip }> = ({ clip }) => {
+  const frame = useCurrentFrame();
+  const { width } = useVideoConfig();
+  const p = patches[clip.src];
+  const ratio = p ? (p.width - p.crop[0] - p.crop[2]) / (p.height - p.crop[1] - p.crop[3]) : 390 / 844;
+  const bezel = 14;
+  const w = PHONE.width;
+  const innerW = w - bezel * 2;
+  const innerH = innerW / ratio;
+  const rise = interpolate(frame, [0, 10], [14, 0], { ...clamp, easing: ease });
+  return (
+    <AbsoluteFill>
+      <Backdrop vertical />
+      <div style={{ position: "absolute", left: (width - w) / 2, top: PHONE.top + rise, width: w, height: innerH + bezel * 2, borderRadius: 70, padding: bezel, background: "#1c1d21", boxShadow: "0 50px 140px rgba(0,0,0,.65), 0 0 0 2px rgba(255,255,255,.10)" }}>
+        <div style={{ position: "relative", width: innerW, height: innerH, borderRadius: 56, overflow: "hidden", background: "#f6f6f4" }}>
+          <Recording src={clip.src} startFrom={clip.startFrom} rate={clip.rate} width={innerW} height={innerH} />
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const ClipView: React.FC<{ clip: Clip; vertical?: boolean; fadeIn: number }> = ({ clip, vertical, fadeIn }) => {
   const frame = useCurrentFrame();
   const src = hasAsset(clip.src) ? clip.src : hasAsset(clip.fallback) ? clip.fallback! : null;
   let body: React.ReactNode;
   if (!src) body = clip.optional ? <Backdrop vertical={vertical} /> : <MissingSlate path={clip.src} kind={clip.kind === "ai" ? "AI B-roll" : "Screen recording"} />;
-  else if (clip.kind === "ui") body = <UiWindow src={src} startFrom={src === clip.src ? clip.startFrom : undefined} />;
-  else if (clip.kind === "ui-mobile") body = <PhoneFrame src={src} startFrom={clip.startFrom} />;
-  else body = <Media src={src} startFrom={clip.startFrom} />;
+  else if (clip.kind === "ui") body = <UiWindow clip={clip} src={src} />;
+  else if (clip.kind === "ui-mobile") body = <PhoneFrame clip={clip} />;
+  else body = <Footage src={src} startFrom={clip.startFrom} rate={clip.rate} />;
+  const opacity = fadeIn > 0 ? interpolate(frame, [0, fadeIn], [0, 1], clamp) : 1;
   return (
-    <AbsoluteFill style={{ opacity: fade(frame, durationInFrames, 6), background: INK }}>
+    <AbsoluteFill style={{ opacity, background: INK }}>
       {body}
       {clip.dim ? <AbsoluteFill style={{ background: `rgba(13,14,16,${clip.dim})` }} /> : null}
     </AbsoluteFill>
   );
 };
 
-export const Mark: React.FC<{ size: number; draw?: number }> = ({ size, draw = 1 }) => (
-  <div style={{ width: size, height: size, borderRadius: size * 0.28, background: "#1c1d21", display: "grid", placeItems: "center", boxShadow: "0 0 0 1px rgba(255,255,255,.08)" }}>
-    <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24">
-      <path d="M5 18 12 6l7 12" fill="none" stroke={ACCENT} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
-    </svg>
-  </div>
-);
-
-export const Lockup: React.FC<{ scale?: number; draw?: number }> = ({ scale = 1, draw = 1 }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: 28 * scale, fontFamily: FONT }}>
-    <Mark size={120 * scale} draw={draw} />
-    <div style={{ color: "#fff", lineHeight: 1.05 }}>
-      <div style={{ fontSize: 64 * scale, fontWeight: 800, letterSpacing: ".14em" }}>RISEUP</div>
-      <div style={{ fontSize: 40 * scale, fontWeight: 500, color: "#c9ccd2" }}>Revenue Desk</div>
+/** The RISEUP lockup: real logo + wordmark. `p` 0→1 reveals the mark left to right (the arrow's direction). */
+export const Lockup: React.FC<{ scale?: number; p?: number; text?: number }> = ({ scale = 1, p = 1, text = 1 }) => {
+  const h = 150 * scale;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 30 * scale, fontFamily: FONT }}>
+      <Img src={staticFile(LOGO)} style={{ height: h, width: h * LOGO_RATIO, clipPath: `inset(0 ${(1 - p) * 100}% 0 0)` }} />
+      <div style={{ color: "#fff", lineHeight: 1.04, opacity: text, transform: `translateX(${(1 - text) * -16}px)` }}>
+        <div style={{ fontSize: 72 * scale, fontWeight: 800, letterSpacing: ".12em" }}>RISEUP</div>
+        <div style={{ fontSize: 42 * scale, fontWeight: 500, color: "#c9ccd2", letterSpacing: ".01em" }}>Revenue Desk</div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const LogoReveal: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
-  const s = interpolate(frame, [0, 24], [0.92, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
-  const draw = interpolate(frame, [4, 22], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const s = interpolate(frame, [0, 40], [0.94, 1], { ...clamp, easing: ease });
+  const p = interpolate(frame, [2, 24], [0, 1], { ...clamp, easing: ease });
+  const text = interpolate(frame, [16, 34], [0, 1], clamp);
+  const out = interpolate(frame, [durationInFrames - 10, durationInFrames], [1, 0], clamp);
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: fade(frame, durationInFrames, 10) }}>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: out }}>
       <div style={{ transform: `scale(${s})` }}>
-        <Lockup draw={draw} />
+        <Lockup p={p} text={text} />
       </div>
     </AbsoluteFill>
   );
@@ -170,97 +233,175 @@ export const LogoReveal: React.FC = () => {
 
 const contactLine = () => [timeline.contact.phone, timeline.contact.email, timeline.contact.site].filter(Boolean).join("   ·   ");
 
-export const ClosingCard: React.FC = () => {
+export const ClosingCard: React.FC<{ times?: number[] }> = ({ times = [2.4, 7.1] }) => {
   const frame = useCurrentFrame();
-  const appear = (d: number) => ({
-    opacity: interpolate(frame, [d, d + 15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-    transform: `translateY(${interpolate(frame, [d, d + 15], [16, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`,
-  });
+  const { fps } = useVideoConfig();
+  const [tagAt, ctaAt] = times.map((t) => t * fps);
   const contact = contactLine();
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", fontFamily: FONT, textAlign: "center" }}>
-      <div style={appear(0)}>
-        <Lockup scale={0.8} draw={interpolate(frame, [0, 18], [0, 1], { extrapolateRight: "clamp" })} />
+      <div style={appear(frame, 0, 20)}>
+        <Lockup scale={0.78} p={interpolate(frame, [2, 24], [0, 1], { ...clamp, easing: ease })} text={interpolate(frame, [14, 30], [0, 1], clamp)} />
       </div>
-      <div style={{ ...appear(40), color: "#fff", fontSize: 58, fontWeight: 700, lineHeight: 1.2, maxWidth: 1400, marginTop: 64 }}>
+      <div style={{ ...appear(frame, tagAt, 16), color: "#fff", fontSize: 60, fontWeight: 700, lineHeight: 1.22, maxWidth: 1400, marginTop: 70 }}>
         Դարձրեք ձեր գործակալության աշխատանքը ավելի <span style={{ color: ACCENT }}>կազմակերպված և վերահսկելի</span>
       </div>
-      <div style={{ ...appear(150), marginTop: 56, background: ACCENT, color: "#fff", fontWeight: 700, fontSize: 34, padding: "22px 44px", borderRadius: 18 }}>
+      <div style={{ ...appear(frame, ctaAt, 14), marginTop: 60, background: ACCENT, color: "#fff", fontWeight: 700, fontSize: 36, padding: "24px 48px", borderRadius: 18, boxShadow: "0 18px 50px rgba(255,92,22,.35)" }}>
         Գրանցվեք անհատական ցուցադրության համար
       </div>
-      {contact ? <div style={{ ...appear(170), marginTop: 36, color: "#c9ccd2", fontSize: 28 }}>{contact}</div> : null}
+      {contact ? <div style={{ ...appear(frame, ctaAt + 8, 14), marginTop: 36, color: "#c9ccd2", fontSize: 30 }}>{contact}</div> : null}
     </AbsoluteFill>
   );
 };
 
-export const HookText: React.FC = () => {
-  const frame = useCurrentFrame();
-  const words = "Եթե ձեր լավագույն գործակալը վաղը հեռանա, նրա հեռախոսի մեջ քանի՞ ձեր հաճախորդ կմնա".split(" ");
-  return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: "0 80px", fontFamily: FONT }}>
-      <div style={{ color: "#fff", fontSize: 76, fontWeight: 800, lineHeight: 1.18, textAlign: "center" }}>
-        {words.map((w, i) => (
-          <span key={i} style={{ opacity: i < 3 ? 1 : interpolate(frame, [i * 3, i * 3 + 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), color: w.startsWith("հեռանա") ? ACCENT : "#fff" }}>
-            {w}{" "}
-          </span>
-        ))}
-      </div>
-    </AbsoluteFill>
-  );
-};
+const HOOK = ["Եթե ձեր լավագույն գործակալը վաղը հեռանա…", "նրա հեռախոսի մեջ քանի՞ հաճախորդ կմնա։"];
 
-export const ReelCta: React.FC = () => {
-  const frame = useCurrentFrame();
-  const appear = (d: number) => ({ opacity: interpolate(frame, [d, d + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) });
-  const contact = contactLine();
-  return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: "0 90px", fontFamily: FONT, textAlign: "center" }}>
-      <div style={appear(0)}>
-        <Lockup scale={0.75} draw={interpolate(frame, [0, 18], [0, 1], { extrapolateRight: "clamp" })} />
-      </div>
-      <div style={{ ...appear(45), color: "#fff", fontSize: 64, fontWeight: 800, lineHeight: 1.2, marginTop: 80 }}>
-        Ձեր հաճախորդները, գույքերն ու գործարքները՝ <span style={{ color: ACCENT }}>մեկ համակարգում</span>
-      </div>
-      <div style={{ ...appear(150), marginTop: 70, background: ACCENT, color: "#fff", fontWeight: 800, fontSize: 48, padding: "26px 52px", borderRadius: 22 }}>
-        Գրեք մեզ «ԴԵՄՈ»
-      </div>
-      {contact ? <div style={{ ...appear(160), marginTop: 36, color: "#c9ccd2", fontSize: 30 }}>{contact}</div> : null}
-      <div style={{ ...appear(30), position: "absolute", bottom: 340, color: "#a3a6ad", fontSize: 28 }}>Վաղ հասանելիություն · պիլոտային ծրագիր</div>
-    </AbsoluteFill>
-  );
-};
-
-export const SceneTitle: React.FC<{ text: string; vertical?: boolean }> = ({ text, vertical }) => {
-  const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
-  return (
-    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "flex-start", padding: vertical ? "280px 70px" : "90px 150px", fontFamily: FONT, opacity: fade(frame, durationInFrames, 8) }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 16, background: "rgba(13,14,16,.86)", padding: "14px 26px 14px 18px", borderRadius: 16, boxShadow: "0 12px 40px rgba(0,0,0,.35)" }}>
-        <div style={{ width: 8, height: 40, background: ACCENT, borderRadius: 4 }} />
-        <div style={{ color: "#fff", fontSize: vertical ? 56 : 46, fontWeight: 700 }}>{text}</div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-export const HonestyTag: React.FC<{ text: string; vertical?: boolean }> = ({ text, vertical }) => (
-  <div style={{ position: "absolute", right: vertical ? 60 : 48, bottom: vertical ? 300 : 36, fontFamily: FONT, fontSize: vertical ? 24 : 20, color: "rgba(255,255,255,.7)", background: "rgba(13,14,16,.55)", padding: "8px 16px", borderRadius: 10 }}>
-    {text}
-  </div>
-);
-
-/** Subtitles are hidden while a full-screen text overlay (hook, closing card, CTA) already shows the words. */
-export const Subtitles: React.FC<{ cues: { start: number; end: number; text: string }[]; vertical?: boolean; hidden: [number, number][] }> = ({ cues, vertical, hidden }) => {
+/** Reel hook: on screen from frame 1, words follow the voice. */
+export const HookText: React.FC<{ times?: number[] }> = ({ times = [0.1, 2.9, 3.35, 5.85] }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const cue = hidden.some(([a, b]) => t >= a && t < b) ? undefined : cues.find((c) => t >= c.start && t < c.end);
-  if (!cue) return null;
+  const parts = HOOK.map((line, li) => {
+    const words = line.split(" ");
+    const [a, b] = [times[li * 2], times[li * 2 + 1]];
+    return words.map((w, wi) => {
+      const at = li === 0 && wi < 2 ? -1 : a + ((b - a) * wi) / words.length;
+      const o = interpolate(t, [at, at + 0.18], [0.18, 1], clamp);
+      const hot = w.startsWith("հեռանա") || w.startsWith("քանի");
+      return (
+        <span key={`${li}-${wi}`} style={{ opacity: o, color: hot ? ACCENT : "#fff" }}>
+          {w}{" "}
+        </span>
+      );
+    });
+  });
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: vertical ? 420 : 64, fontFamily: FONT }}>
-      <div style={{ maxWidth: vertical ? 920 : 1500, textAlign: "center", color: "#fff", fontSize: vertical ? 44 : 38, fontWeight: 600, lineHeight: 1.3, background: "rgba(13,14,16,.62)", padding: "10px 24px", borderRadius: 12, whiteSpace: "pre-line" }}>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: "0 80px", fontFamily: FONT }}>
+      <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1.2, textAlign: "center", textShadow: "0 6px 40px rgba(0,0,0,.6)", letterSpacing: "-.005em" }}>
+        <div>{parts[0]}</div>
+        <div style={{ marginTop: 26 }}>{parts[1]}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const ReelCta: React.FC<{ times?: number[] }> = ({ times = [2.1, 6.0] }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const [tagAt, ctaAt] = times.map((t) => t * fps);
+  const contact = contactLine();
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: "0 90px", fontFamily: FONT, textAlign: "center" }}>
+      <div style={appear(frame, 0, 20)}>
+        <Lockup scale={0.72} p={interpolate(frame, [2, 24], [0, 1], { ...clamp, easing: ease })} text={interpolate(frame, [14, 30], [0, 1], clamp)} />
+      </div>
+      <div style={{ ...appear(frame, tagAt, 16), color: "#fff", fontSize: 66, fontWeight: 800, lineHeight: 1.2, marginTop: 90 }}>
+        Ձեր հաճախորդները, գույքերն ու գործարքները՝ <span style={{ color: ACCENT }}>մեկ համակարգում</span>
+      </div>
+      <div style={{ ...appear(frame, ctaAt, 14), marginTop: 80, background: ACCENT, color: "#fff", fontWeight: 800, fontSize: 52, padding: "28px 56px", borderRadius: 24, boxShadow: "0 18px 50px rgba(255,92,22,.35)" }}>
+        Գրեք մեզ «ԴԵՄՈ»
+      </div>
+      {contact ? <div style={{ ...appear(frame, ctaAt + 8, 14), marginTop: 36, color: "#c9ccd2", fontSize: 32 }}>{contact}</div> : null}
+      <div style={{ ...appear(frame, 20, 14, 0), position: "absolute", bottom: 360, color: "#a3a6ad", fontSize: 28 }}>Վաղ հասանելիություն · պիլոտային ծրագիր</div>
+    </AbsoluteFill>
+  );
+};
+
+/** Big centred statement (replaces the subtitle while on screen). */
+export const Statement: React.FC<{ text: string }> = ({ text }) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const [head, tail] = text.split("՝");
+  const out = interpolate(frame, [durationInFrames - 10, durationInFrames], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", fontFamily: FONT, opacity: out }}>
+      <div style={{ color: "#fff", fontSize: 76, fontWeight: 800, textAlign: "center", lineHeight: 1.2, textShadow: "0 6px 40px rgba(0,0,0,.7)" }}>
+        <div style={appear(frame, 0, 16)}>{head}՝</div>
+        <div style={{ ...appear(frame, 14, 16), color: ACCENT }}>{tail}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Section label: lower-left inside the UI window (demo) or above the phone (Reel). */
+export const SceneTitle: React.FC<{ text: string; vertical?: boolean }> = ({ text, vertical }) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames, width, height } = useVideoConfig();
+  const opacity = interpolate(frame, [0, 8, durationInFrames - 8, durationInFrames], [0, 1, 1, 0], clamp);
+  const x = interpolate(frame, [0, 14], [-14, 0], { ...clamp, easing: ease });
+  const pill = (
+    <div style={{ display: "inline-flex", alignItems: "center", gap: 16, background: "rgba(13,14,16,.9)", padding: vertical ? "16px 30px 16px 22px" : "14px 28px 14px 20px", borderRadius: 16, boxShadow: "0 12px 40px rgba(0,0,0,.35)", transform: `translateX(${x}px)` }}>
+      <div style={{ width: 8, height: vertical ? 44 : 38, background: ACCENT, borderRadius: 4 }} />
+      <div style={{ color: "#fff", fontSize: vertical ? 50 : 42, fontWeight: 700 }}>{text}</div>
+    </div>
+  );
+  if (vertical)
+    return <AbsoluteFill style={{ alignItems: "center", paddingTop: 186, fontFamily: FONT, opacity }}>{pill}</AbsoluteFill>;
+  const h = height * 0.78;
+  const top = height * 0.045;
+  return (
+    <AbsoluteFill style={{ fontFamily: FONT, opacity }}>
+      <div style={{ position: "absolute", left: width * 0.155 + 24, top: top + h - 92 }}>{pill}</div>
+    </AbsoluteFill>
+  );
+};
+
+export const HonestyTag: React.FC<{ text: string; vertical?: boolean }> = ({ text, vertical }) => {
+  const { width, height } = useVideoConfig();
+  const style: React.CSSProperties = vertical
+    ? { position: "absolute", left: 0, right: 0, top: 286, textAlign: "center" }
+    : { position: "absolute", right: width * 0.155 + 20, top: height * 0.045 + height * 0.78 - 54 };
+  return (
+    <div style={{ ...style, fontFamily: FONT }}>
+      <span style={{ fontSize: vertical ? 24 : 19, color: "rgba(255,255,255,.82)", background: "rgba(13,14,16,.72)", padding: "7px 15px", borderRadius: 10 }}>{text}</span>
+    </div>
+  );
+};
+
+export type Cue = { start: number; end: number; text: string };
+
+/** Subtitles are hidden while a full-screen text overlay already shows the words. */
+export const Subtitles: React.FC<{ cues: Cue[]; vertical?: boolean; hidden: [number, number][] }> = ({ cues, vertical, hidden }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  if (hidden.some(([a, b]) => t >= a && t < b)) return null;
+  const cue = cues.find((c) => t >= c.start && t < c.end);
+  if (!cue) return null;
+  const o = interpolate(t, [cue.start, cue.start + 0.12, cue.end - 0.1, cue.end], [0, 1, 1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: vertical ? 470 : 46, fontFamily: FONT, opacity: o }}>
+      <div style={{ maxWidth: vertical ? 940 : 1500, textAlign: "center", color: "#fff", fontSize: vertical ? 46 : 38, fontWeight: 600, lineHeight: 1.3, background: "rgba(13,14,16,.74)", padding: vertical ? "14px 28px" : "10px 26px", borderRadius: 14, whiteSpace: "pre-line" }}>
         {cue.text}
       </div>
     </AbsoluteFill>
   );
 };
+
+/** Transition light from the AI transition clips, screened over the picture. */
+export const Fx: React.FC<{ src: string; startFrom?: number; rate?: number; opacity?: number }> = ({ src, startFrom = 0, rate = 1, opacity = 1 }) => {
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+  const o = interpolate(frame, [0, 6, durationInFrames - 8, durationInFrames], [0, opacity, opacity, 0], clamp);
+  return (
+    <AbsoluteFill style={{ mixBlendMode: "screen", opacity: o }}>
+      <OffthreadVideo src={staticFile(src)} startFrom={Math.round(startFrom * fps)} playbackRate={rate} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    </AbsoluteFill>
+  );
+};
+
+/** Reel cover (1080×1920): headline in the 4:5 centre crop so it also reads in the profile grid. */
+export const ReelCover: React.FC = () => (
+  <AbsoluteFill style={{ background: INK, fontFamily: FONT }}>
+    <Img src={staticFile("references/reel-cover-frame.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(13,14,16,.55) 0%, rgba(13,14,16,.78) 45%, rgba(13,14,16,.92) 100%)" }} />
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: "0 90px", textAlign: "center" }}>
+      <div style={{ color: "#fff", fontSize: 92, fontWeight: 800, lineHeight: 1.15, letterSpacing: "-.01em" }}>
+        Քանի՞ հաճախորդ կմնա, եթե գործակալը <span style={{ color: ACCENT }}>հեռանա</span>
+      </div>
+      <div style={{ marginTop: 70 }}>
+        <Lockup scale={0.6} />
+      </div>
+    </AbsoluteFill>
+  </AbsoluteFill>
+);
