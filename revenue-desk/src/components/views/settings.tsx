@@ -3,11 +3,12 @@ import { useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { STORAGE_VERSION } from "@/lib/demo/seed";
 import { isActive } from "@/lib/logic";
+import { isPresentation } from "@/lib/presentation";
 import { useDesk, type Preview } from "@/lib/store";
 import { LANGS, ROLES, type Agent, type Lang, type Role } from "@/lib/types";
 import { AgentAvatar } from "../domain";
 import { Icon, type IconName } from "../icons";
-import { Badge, Button, Card, CardHeader, Confirm, Field, Input, Modal, PageHeader, Segmented, Select, Toggle, cn } from "../ui";
+import { Badge, Button, ButtonLink, Card, CardHeader, Confirm, Field, Input, Modal, PageHeader, Segmented, Select, Toggle, cn } from "../ui";
 
 const SECTIONS = ["company", "team", "preferences", "deals", "integrations", "data", "about"] as const;
 const ICONS: Record<(typeof SECTIONS)[number], IconName> = { company: "building", team: "users", preferences: "sliders", deals: "coins", integrations: "link", data: "refresh", about: "info" };
@@ -223,6 +224,7 @@ function DemoData() {
   const desk = useDesk();
   const { t } = useI18n();
   const [confirm, setConfirm] = useState(false);
+  const presenting = isPresentation();
   const kb = useMemo(() => { try { return Math.round(JSON.stringify(desk.raw).length / 1024); } catch { return 0; } }, [desk.raw]);
   return (
     <Section id="data">
@@ -235,11 +237,15 @@ function DemoData() {
           <div className="min-w-0 flex-1 basis-64"><h3 className="text-sm font-medium">{t.settings.data.reset}</h3><p className="mt-0.5 text-xs text-muted">{t.settings.data.resetText}</p></div>
           <Button variant="danger" icon="refresh" onClick={() => setConfirm(true)}>{t.settings.data.reset}</Button>
         </div>
-        <div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3">
+          <div className="min-w-0 flex-1 basis-64"><h3 className="text-sm font-medium">{t.settings.data.presentation}</h3><p className="mt-0.5 text-xs text-muted">{presenting ? t.settings.data.presentationOn : t.settings.data.presentationText}</p></div>
+          <ButtonLink href={presenting ? "/demo/exit" : "/demo"} icon={presenting ? "x" : "refresh"}>{presenting ? t.settings.data.presentationStop : t.settings.data.presentationStart}</ButtonLink>
+        </div>
+        {!presenting && <div>
           <h3 className="text-sm font-medium">{t.settings.data.preview}</h3>
           <p className="mb-2 mt-0.5 text-xs text-muted">{t.settings.data.previewText}</p>
           <Segmented<Preview> label={t.settings.data.preview} value={desk.preview} onChange={desk.setPreview} items={(["data", "empty", "loading", "error"] as const).map((p) => ({ id: p, label: t.settings.data.previewStates[p] }))} />
-        </div>
+        </div>}
       </div>
       <Confirm open={confirm} onClose={() => setConfirm(false)} title={t.settings.data.resetTitle} text={t.settings.data.resetConfirm} confirmLabel={t.settings.data.reset} onConfirm={() => { desk.resetDemo(); desk.toast(t.settings.data.resetDone); }} />
     </Section>

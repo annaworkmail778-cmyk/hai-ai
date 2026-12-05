@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { useI18n } from "@/lib/i18n";
 import { byId, expectedCommission, isActive, viewingConflicts, wantsProperties } from "@/lib/logic";
 import { useDesk } from "@/lib/store";
-import { at, fromLocalInput, nextSlot, startOfDay, toDateInput, toLocalInput } from "@/lib/time";
+import { at, clock, fromLocalInput, nextSlot, startOfDay, toDateInput, toLocalInput } from "@/lib/time";
 import {
   CITIES, CLIENT_TYPES, CURRENCIES, DISTRICTS, LISTING_SOURCES, LISTING_STATUSES, LOCATIONS, LOST_REASONS, OPEN_STAGES, PROPERTY_TYPES, SOURCES, VIEWING_RESULTS, VIEWING_STATUSES,
   type ArtKind, type City, type ClientType, type Currency, type DealType, type District, type Lead, type ListingSource, type ListingStatus, type LocationId, type LostReason, type PropertyImage, type PropertyType, type SourceId, type Stage, type Text, type ViewingResult, type ViewingStatus,
@@ -362,7 +362,7 @@ function ViewingForm({ req, onClose }: { req: Extract<DialogReq, { kind: "viewin
   const [v, setV] = useState(() => ({
     leadId: lead0?.id ?? "", propertyId: prop0?.id ?? "",
     agentId: orig?.agentId ?? lead0?.agentId ?? prop0?.agentId ?? desk.raw.meId,
-    start: toLocalInput(orig?.start ?? req.start ?? nextSlot(Date.now(), 2)), duration: orig?.duration ?? 45,
+    start: toLocalInput(orig?.start ?? req.start ?? nextSlot(clock(), 2)), duration: orig?.duration ?? 45,
     status: (orig?.status ?? "scheduled") as ViewingStatus, notes: tx(orig?.notes),
   }));
   const set = <K extends keyof typeof v>(k: K, x: (typeof v)[K]) => setV((s) => ({ ...s, [k]: x }));
@@ -449,7 +449,7 @@ function CompleteViewingForm({ id, onClose }: { id: string; onClose: () => void 
   const [note, setNote] = useState("");
   const [next, setNext] = useState("");
   const [follow, setFollow] = useState(true);
-  const [due, setDue] = useState(() => toLocalInput(at(Date.now(), 1, "11:00")));
+  const [due, setDue] = useState(() => toLocalInput(at(clock(), 1, "11:00")));
   const { errors, tried, check } = useErrors();
   if (!vw) return null;
   const save = () => {
@@ -493,7 +493,7 @@ function TaskForm({ req, onClose }: { req: Extract<DialogReq, { kind: "task" }>;
   const orig = byId(desk.raw.tasks, req.id);
   const lead0 = byId(desk.raw.leads, orig?.leadId ?? req.leadId);
   const [v, setV] = useState(() => ({
-    title: tx(orig?.title), description: tx(orig?.description), due: toLocalInput(orig?.due ?? at(Date.now(), Date.now() > at(Date.now(), 0, "17:00") ? 1 : 0, Date.now() > at(Date.now(), 0, "17:00") ? "10:00" : "18:00")),
+    title: tx(orig?.title), description: tx(orig?.description), due: toLocalInput(orig?.due ?? at(clock(), clock() > at(clock(), 0, "17:00") ? 1 : 0, clock() > at(clock(), 0, "17:00") ? "10:00" : "18:00")),
     agentId: orig?.agentId ?? lead0?.agentId ?? desk.raw.meId, leadId: lead0?.id ?? "", propertyId: orig?.propertyId ?? req.propertyId ?? "",
   }));
   const set = <K extends keyof typeof v>(k: K, x: (typeof v)[K]) => setV((s) => ({ ...s, [k]: x }));
@@ -587,7 +587,7 @@ function StageForm({ req, onClose }: { req: Extract<DialogReq, { kind: "stage" }
   const [currency, setCurrency] = useState<Currency>(lead?.deal.currency ?? prop?.currency ?? "USD");
   const exp = lead ? expectedCommission({ ...lead, deal: { ...lead.deal, propertyId: pid || undefined, value: num(value), currency, commission: undefined } }, desk.raw) : undefined;
   const [actual, setActual] = useState("");
-  const [closedAt, setClosedAt] = useState(toDateInput(Date.now()));
+  const [closedAt, setClosedAt] = useState(toDateInput(clock()));
   const [reason, setReason] = useState<LostReason>("no_response");
   const { errors, tried, check } = useErrors();
   if (!lead) return null;
@@ -604,7 +604,7 @@ function StageForm({ req, onClose }: { req: Extract<DialogReq, { kind: "stage" }
         closedAt: s === "won" && !Number.isFinite(fromLocalInput(`${closedAt}T12:00`)) ? t.validation.date : undefined,
       });
       if (!ok) return;
-      desk.setStage(lead.id, s, { propertyId: pid, value: num(value), currency, actualCommission: s === "won" ? (num(actual) ?? exp) : undefined, closedAt: s === "won" ? Math.min(Date.now(), at(fromLocalInput(`${closedAt}T12:00`), 0, "12:00")) : undefined });
+      desk.setStage(lead.id, s, { propertyId: pid, value: num(value), currency, actualCommission: s === "won" ? (num(actual) ?? exp) : undefined, closedAt: s === "won" ? Math.min(clock(), at(fromLocalInput(`${closedAt}T12:00`), 0, "12:00")) : undefined });
     }
     desk.toast(t.lead.stageChanged(t.stage[s]));
     onClose();
@@ -633,7 +633,7 @@ function StageForm({ req, onClose }: { req: Extract<DialogReq, { kind: "stage" }
             {s === "won" && (
               <>
                 <Field label={`${t.lead.actualCommission}, ֏`} required error={errors.actual} hint={exp !== undefined ? `${t.lead.expectedCommission}: ${f.money(exp)}` : undefined} htmlFor="sf-act"><Input id="sf-act" inputMode="numeric" value={actual} onChange={(e) => setActual(e.target.value)} placeholder={exp !== undefined ? f.num(exp) : ""} aria-invalid={!!errors.actual} /></Field>
-                <Field label={t.lead.closedAt} error={errors.closedAt} htmlFor="sf-date"><Input id="sf-date" type="date" max={toDateInput(Date.now())} value={closedAt} onChange={(e) => setClosedAt(e.target.value)} /></Field>
+                <Field label={t.lead.closedAt} error={errors.closedAt} htmlFor="sf-date"><Input id="sf-date" type="date" max={toDateInput(clock())} value={closedAt} onChange={(e) => setClosedAt(e.target.value)} /></Field>
               </>
             )}
           </Grid>

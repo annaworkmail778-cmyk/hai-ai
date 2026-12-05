@@ -1,0 +1,117 @@
+{
+  "_comment": "Seconds everywhere. Paths are relative to ../video-assets (the Remotion public dir). Timings are ESTIMATES until the real voiceover is in: after adding VO files run `npm run check` and adjust scene durations here.",
+  "fps": 30,
+  "contact": { "phone": "", "email": "", "site": "" },
+  "music": { "src": "music/bed.mp3", "volume": 0.22, "duckedVolume": 0.1 },
+  "demo": {
+    "width": 1920,
+    "height": 1080,
+    "subtitles": "demo-video-hy.srt",
+    "honestyTag": "Իրական ինտերֆեյս · դեմո տվյալներ",
+    "scenes": [
+      {
+        "id": "S1-problem", "start": 0, "dur": 10,
+        "vo": { "src": "voiceover/demo/D01.wav", "at": 0.3 },
+        "clips": [
+          { "src": "ai-generated/demo-16x9/D-S01a-phone-chaos.mp4", "dur": 4, "kind": "ai" },
+          { "src": "ai-generated/demo-16x9/D-S01b-agent-overload.mp4", "dur": 3, "kind": "ai" },
+          { "src": "ai-generated/demo-16x9/D-S01c-empty-desk.mp4", "dur": 3, "kind": "ai" }
+        ],
+        "title": { "text": "Իսկ ամբողջական պատկերը՝ ոչ մի տեղ", "at": 7.4, "dur": 2.6 }
+      },
+      {
+        "id": "S2-intro", "start": 10, "dur": 8,
+        "vo": { "src": "voiceover/demo/D02.wav", "at": 1.0 },
+        "clips": [
+          { "src": "ai-generated/demo-16x9/D-S02-brand-backdrop.mp4", "dur": 4, "kind": "ai", "optional": true, "overlay": "logo" },
+          { "src": "screen-recordings/demo/D-UI-02-dashboard.mp4", "dur": 4, "kind": "ui", "fallback": "references/ui-stills/01-dashboard.png" }
+        ]
+      },
+      {
+        "id": "S3-clients", "start": 18, "dur": 14,
+        "vo": { "src": "voiceover/demo/D03.wav", "at": 0.5 },
+        "clips": [
+          { "src": "ai-generated/demo-16x9/D-S03-agent-calm.mp4", "dur": 2, "kind": "ai" },
+          { "src": "screen-recordings/demo/D-UI-03-client.mp4", "dur": 12, "kind": "ui", "fallback": "references/ui-stills/03-client-profile.png" }
+        ],
+        "title": { "text": "Հաճախորդներ", "at": 2.2, "dur": 3 }
+      },
+      {
+        "id": "S4-matching", "start": 32, "dur": 15,
+        "vo": { "src": "voiceover/demo/D04.wav", "at": 0.5 },
+        "clips": [
+          { "src": "screen-recordings/demo/D-UI-04-matching.mp4", "dur": 8, "kind": "ui", "fallback": "references/ui-stills/03-client-profile.png" },
+          { "src": "ai-generated/demo-16x9/D-S04-apartment.mp4", "dur": 2, "kind": "ai" },
+          { "src": "screen-recordings/demo/D-UI-04-matching.mp4", "dur": 5, "kind": "ui", "startFrom": 8, "fallback": "references/ui-stills/05-property.png" }
+        ],
+        "title": { "text": "Համընկնում", "at": 0.4, "dur": 3 }
+      },
+      {
+        "id": "S5-viewings", "start": 47, "dur": 14,
+        "vo": { "src": "voiceover/demo/D05.wav", "at": 0.5 },
+        "clips": [
+          { "src": "ai-generated/demo-16x9/D-S05-viewing.mp4", "dur": 2, "kind": "ai" },
+          { "src": "screen-recordings/demo/D-UI-05-viewings.mp4", "dur": 12, "kind": "ui", "fallback": "references/ui-stills/06-viewings-calendar.png" }
+        ],
+        "title": { "text": "Դիտումներ և հաջորդ քայլ", "at": 2.2, "dur": 3 }
+      },
+      {
+        "id": "S6-analytics", "start": 61, "dur": 15,
+        "vo": { "src": "voiceover/demo/D06.wav", "at": 0.5 },
+        "clips": [
+          { "src": "ai-generated/demo-16x9/D-S06-owner.mp4", "dur": 2, "kind": "ai" },
+          { "src": "screen-recordings/demo/D-UI-06-analytics.mp4", "dur": 13, "kind": "ui", "fallback": "references/ui-stills/09-analytics-deals.png" }
+        ],
+        "title": { "text": "Ղեկավարի պատկերը", "at": 2.2, "dur": 3 }
+      },
+      {
+        "id": "S7-closing", "start": 76, "dur": 14,
+        "vo": { "src": "voiceover/demo/D07.wav", "at": 0.5 },
+        "clips": [
+          { "src": "ai-generated/demo-16x9/D-S07-city-dusk.mp4", "dur": 14, "kind": "ai", "optional": true, "dim": 0.55, "overlay": "closing" }
+        ]
+      }
+    ]
+  },
+  "reel": {
+    "width": 1080,
+    "height": 1920,
+    "subtitles": "reel-hy.srt",
+    "honestyTag": "Իրական ինտերֆեյս · դեմո տվյալներ",
+    "scenes": [
+      {
+        "id": "R1-hook", "start": 0, "dur": 4,
+        "vo": { "src": "voiceover/reel/R01.wav", "at": 0 },
+        "clips": [
+          { "src": "ai-generated/reel-9x16/R-S01-agent-leaves.mp4", "dur": 4, "kind": "ai", "dim": 0.35, "overlay": "hook" }
+        ]
+      },
+      {
+        "id": "R2-problem", "start": 4, "dur": 6,
+        "vo": { "src": "voiceover/reel/R02.wav", "at": 0.6 },
+        "clips": [
+          { "src": "ai-generated/reel-9x16/R-S02a-phone-hand.mp4", "dur": 3, "kind": "ai" },
+          { "src": "ai-generated/reel-9x16/R-S02b-papers.mp4", "dur": 3, "kind": "ai" }
+        ]
+      },
+      {
+        "id": "R3-solution", "start": 10, "dur": 13,
+        "vo": { "src": "voiceover/reel/R03.wav", "at": 0.5 },
+        "clips": [
+          { "src": "ai-generated/reel-9x16/R-S03-owner-laptop.mp4", "dur": 2, "kind": "ai" },
+          { "src": "screen-recordings/reel/R-UI-01-dashboard.mp4", "dur": 3, "kind": "ui-mobile" },
+          { "src": "screen-recordings/reel/R-UI-02-client.mp4", "dur": 3, "kind": "ui-mobile" },
+          { "src": "screen-recordings/reel/R-UI-03-matching.mp4", "dur": 3, "kind": "ui-mobile" },
+          { "src": "screen-recordings/reel/R-UI-04-viewings.mp4", "dur": 2, "kind": "ui-mobile" }
+        ]
+      },
+      {
+        "id": "R4-cta", "start": 23, "dur": 9,
+        "vo": { "src": "voiceover/reel/R04.wav", "at": 0.3 },
+        "clips": [
+          { "src": "ai-generated/reel-9x16/R-S04-cta-backdrop.mp4", "dur": 9, "kind": "ai", "optional": true, "dim": 0.3, "overlay": "cta-reel" }
+        ]
+      }
+    ]
+  }
+}

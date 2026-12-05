@@ -4,6 +4,8 @@
  * related records in sync (lead stage ↔ property status, viewings ↔ lead stage, deletes cascade, activity log).
  * Nothing renders until the browser has loaded the data, so server and client HTML never disagree (no hydration errors).
  */
+import { applyStoredPresentation } from "./presentation";
+import { clock } from "./time";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DEMO_AGENT_PHOTOS, createDemoDB, demoImages, hasDemoPhotos, STORAGE_VERSION } from "./demo/seed";
 import { I18nProvider, readLang } from "./i18n";
@@ -21,14 +23,15 @@ function valid(x: unknown, version = STORAGE_VERSION): x is DB {
 }
 function load(): { db: DB; restored: "ok" | "fresh" | "invalid" } {
   try {
+    if (applyStoredPresentation() === "stale") return { db: createDemoDB(clock()), restored: "fresh" };
     const raw = window.localStorage.getItem(KEY);
-    if (!raw) return { db: createDemoDB(Date.now()), restored: "fresh" };
+    if (!raw) return { db: createDemoDB(clock()), restored: "fresh" };
     const parsed = JSON.parse(raw);
     if (valid(parsed)) return { db: parsed, restored: "ok" };
     if (valid(parsed, 1)) return { db: migrateV1(parsed), restored: "ok" };
-    return { db: createDemoDB(Date.now()), restored: "invalid" };
+    return { db: createDemoDB(clock()), restored: "invalid" };
   } catch {
-    return { db: createDemoDB(Date.now()), restored: "invalid" };
+    return { db: createDemoDB(clock()), restored: "invalid" };
   }
 }
 /** v1 → v2: give seeded properties and team members their bundled demo photos, unless the user already added photos. */
@@ -41,7 +44,7 @@ function migrateV1(d: DB): DB {
   };
 }
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-const log = (a: Omit<Activity, "id" | "at"> & { at?: number }): Activity => ({ id: uid("A"), at: a.at ?? Date.now(), ...a });
+const log = (a: Omit<Activity, "id" | "at"> & { at?: number }): Activity => ({ id: uid("A"), at: a.at ?? clock(), ...a });
 
 export type LeadInput = Omit<Lead, "id" | "activity" | "notes" | "updatedAt" | "matches" | "deal" | "receivedAt"> & { receivedAt?: number; contactedNow?: boolean };
 export type PropertyInput = Omit<Property, "id" | "createdAt" | "updatedAt">;
@@ -53,7 +56,7 @@ function useDeskState() {
   const [raw, setRaw] = useState<DB | null>(null);
   const [preview, setPreview] = useState<Preview>("data");
   const [toastState, setToast] = useState<{ id: number; msg: string; tone: ToastTone } | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => clock());
   const storageWarned = useRef(false);
   const restoredRef = useRef<"ok" | "fresh" | "invalid">("ok");
   const rawRef = useRef<DB | null>(null);
@@ -63,7 +66,8 @@ function useDeskState() {
     const r = load();
     restoredRef.current = r.restored;
     setRaw(r.db);
-    const i = window.setInterval(() => setNow(Date.now()), 30_000);
+    setNow(clock()); // load() may have applied the presentation clock
+    const i = window.setInterval(() => setNow(clock()), 30_000);
     return () => window.clearInterval(i);
   }, []);
   useEffect(() => {
@@ -72,7 +76,7 @@ function useDeskState() {
       window.localStorage.setItem(KEY, JSON.stringify(raw));
       storageWarned.current = false;
     } catch {
-      if (!storageWarned.current) setToast({ id: Date.now(), msg: "storage", tone: "bad" });
+      if (!storageWarned.current) setToast({ id: clock(), msg: "storage", tone: "bad" });
       storageWarned.current = true;
     }
   }, [raw]);
@@ -82,26 +86,26 @@ function useDeskState() {
     return () => window.clearTimeout(tm);
   }, [toastState]);
 
-  const toast = useCallback((msg: string, tone: ToastTone = "ok") => setToast({ id: Date.now(), msg, tone }), []);
+  const toast = useCallback((msg: string, tone: ToastTone = "ok") => setToast({ id: clock(), msg, tone }), []);
   const mutate = useCallback((fn: (d: DB) => DB) => {
     setRaw((d) => { const n = d ? fn(d) : d; rawRef.current = n; return n; });
-    setNow(Date.now());
+    setNow(clock());
   }, []);
   /** Ids are computed before the update so callers get them back synchronously. */
   const newId = (prefix: string, key: "leads" | "properties" | "viewings" | "tasks", start: number) => nextId(prefix, rawRef.current?.[key] ?? [], start);
   const me = raw?.meId ?? "aram";
 
   /* helpers that return a new DB */
-  const patchLead = (d: DB, id: string, fn: (l: Lead) => Lead): DB => ({ ...d, leads: d.leads.map((l) => (l.id === id ? { ...fn(l), updatedAt: Date.now() } : l)) });
+  const patchLead = (d: DB, id: string, fn: (l: Lead) => Lead): DB => ({ ...d, leads: d.leads.map((l) => (l.id === id ? { ...fn(l), updatedAt: clock() } : l)) });
   const setPropStatus = (d: DB, pid: string | undefined, status: ListingStatus, only?: ListingStatus[]): DB =>
-    !pid ? d : { ...d, properties: d.properties.map((p) => (p.id === pid && (!only || only.includes(p.status)) ? { ...p, status, updatedAt: Date.now() } : p)) };
+    !pid ? d : { ...d, properties: d.properties.map((p) => (p.id === pid && (!only || only.includes(p.status)) ? { ...p, status, updatedAt: clock() } : p)) };
 
   const actions = useMemo(() => ({
     /* ----- leads ----- */
     createLead(input: LeadInput): string {
       const id = newId("L", "leads", 1000);
       mutate((d) => {
-        const t = Date.now();
+        const t = clock();
         const receivedAt = input.receivedAt ?? t;
         const { contactedNow, ...rest } = input;
         const activity: Activity[] = [log({ at: receivedAt, kind: "created", recorded: "manual", by: me })];
@@ -124,13 +128,13 @@ function useDeskState() {
       mutate((d) => patchLead(d, id, (l) => ({ ...l, agentId, activity: [log({ kind: "assigned", recorded: "system", by: me, agentId }), ...l.activity] })));
     },
     markContacted(id: string) {
-      mutate((d) => patchLead(d, id, (l) => (l.firstResponseAt ? l : { ...l, firstResponseAt: Date.now(), responseRecorded: "system", stage: l.stage === "new" ? "contacted" : l.stage, activity: [log({ kind: "contacted", recorded: "system", by: l.agentId ?? me }), ...l.activity] })));
+      mutate((d) => patchLead(d, id, (l) => (l.firstResponseAt ? l : { ...l, firstResponseAt: clock(), responseRecorded: "system", stage: l.stage === "new" ? "contacted" : l.stage, activity: [log({ kind: "contacted", recorded: "system", by: l.agentId ?? me }), ...l.activity] })));
     },
     setStage(id: string, stage: Stage, x: StageExtra = {}) {
       mutate((d) => {
         const lead = byId(d.leads, id);
         if (!lead || lead.stage === stage) return d;
-        const t = Date.now();
+        const t = clock();
         const deal: Deal = { ...lead.deal };
         if (x.propertyId) deal.propertyId = x.propertyId;
         if (x.value !== undefined) deal.value = x.value;
@@ -171,7 +175,7 @@ function useDeskState() {
       mutate((d) => patchLead(d, id, (l) => ({ ...l, deal, matches: deal.propertyId && !l.matches.includes(deal.propertyId) ? [...l.matches, deal.propertyId] : l.matches, activity: [log({ kind: "deal", recorded: "manual", by: me }), ...l.activity] })));
     },
     addNote(id: string, text: string) {
-      mutate((d) => patchLead(d, id, (l) => ({ ...l, notes: [{ id: uid("N"), at: Date.now(), by: me, text }, ...l.notes], activity: [log({ kind: "note", recorded: "manual", by: me, text }), ...l.activity] })));
+      mutate((d) => patchLead(d, id, (l) => ({ ...l, notes: [{ id: uid("N"), at: clock(), by: me, text }, ...l.notes], activity: [log({ kind: "note", recorded: "manual", by: me, text }), ...l.activity] })));
     },
     attach(id: string, pid: string) {
       mutate((d) => patchLead(d, id, (l) => (l.matches.includes(pid) ? l : {
@@ -200,13 +204,13 @@ function useDeskState() {
     createProperty(input: PropertyInput): string {
       const id = newId("P", "properties", 100);
       mutate((d) => {
-        const t = Date.now();
+        const t = clock();
         return { ...d, properties: [{ ...input, id, createdAt: t, updatedAt: t }, ...d.properties] };
       });
       return id;
     },
     updateProperty(id: string, patch: Partial<Property>) {
-      mutate((d) => ({ ...d, properties: d.properties.map((p) => (p.id === id ? { ...p, ...patch, updatedAt: Date.now() } : p)) }));
+      mutate((d) => ({ ...d, properties: d.properties.map((p) => (p.id === id ? { ...p, ...patch, updatedAt: clock() } : p)) }));
     },
     /** Returns false when the property is part of an active deal (negotiation or reservation). */
     canDeleteProperty(db: DB, id: string) {
@@ -226,14 +230,14 @@ function useDeskState() {
     createViewing(v: ViewingInput): string {
       const id = newId("V", "viewings", 200);
       mutate((d) => {
-        let next: DB = { ...d, viewings: [...d.viewings, { ...v, id, createdAt: Date.now() }] };
+        let next: DB = { ...d, viewings: [...d.viewings, { ...v, id, createdAt: clock() }] };
         next = patchLead(next, v.leadId, (l) => {
           const advance = ["new", "contacted", "qualified", "matched"].includes(l.stage);
           return {
             ...l,
             stage: advance ? "viewing" : l.stage,
             matches: l.matches.includes(v.propertyId) ? l.matches : [...l.matches, v.propertyId],
-            firstResponseAt: l.firstResponseAt ?? Date.now(),
+            firstResponseAt: l.firstResponseAt ?? clock(),
             responseRecorded: l.responseRecorded ?? "system",
             activity: [log({ kind: "viewing", recorded: "system", by: me, viewingId: id, propertyId: v.propertyId }), ...(advance ? [log({ kind: "stage", recorded: "system", by: me, stage: "viewing" as Stage })] : []), ...l.activity],
           };
@@ -260,7 +264,7 @@ function useDeskState() {
         }
         if (r.followUp) {
           const tid = nextId("T", next.tasks, 300);
-          next = { ...next, tasks: [...next.tasks, { id: tid, title: r.followUp.title, due: r.followUp.due, agentId: v.agentId, leadId: v.leadId, propertyId: v.propertyId, viewingId: id, createdAt: Date.now() }] };
+          next = { ...next, tasks: [...next.tasks, { id: tid, title: r.followUp.title, due: r.followUp.due, agentId: v.agentId, leadId: v.leadId, propertyId: v.propertyId, viewingId: id, createdAt: clock() }] };
           next = patchLead(next, v.leadId, (l) => ({ ...l, activity: [log({ kind: "task", recorded: "system", by: me, taskId: tid, text: r.followUp!.title }), ...l.activity] }));
         }
         return next;
@@ -274,7 +278,7 @@ function useDeskState() {
     createTask(input: TaskInput): string {
       const id = newId("T", "tasks", 300);
       mutate((d) => {
-        let next: DB = { ...d, tasks: [...d.tasks, { ...input, id, createdAt: Date.now() }] };
+        let next: DB = { ...d, tasks: [...d.tasks, { ...input, id, createdAt: clock() }] };
         if (input.leadId) next = patchLead(next, input.leadId, (l) => ({ ...l, activity: [log({ kind: "task", recorded: "system", by: me, taskId: id, text: input.title }), ...l.activity] }));
         return next;
       });
@@ -288,7 +292,7 @@ function useDeskState() {
         const task = byId(d.tasks, id);
         if (!task) return d;
         const done = !task.doneAt;
-        let next: DB = { ...d, tasks: d.tasks.map((t) => (t.id === id ? { ...t, doneAt: done ? Date.now() : undefined } : t)) };
+        let next: DB = { ...d, tasks: d.tasks.map((t) => (t.id === id ? { ...t, doneAt: done ? clock() : undefined } : t)) };
         if (done && task.leadId) next = patchLead(next, task.leadId, (l) => ({ ...l, activity: [log({ kind: "task_done", recorded: "system", by: me, taskId: id, text: task.title }), ...l.activity] }));
         return next;
       });
@@ -299,7 +303,7 @@ function useDeskState() {
 
     /* ----- marketing, company, team, settings ----- */
     addSpend(e: Omit<SpendEntry, "id" | "enteredAt" | "enteredBy">) {
-      mutate((d) => ({ ...d, spend: [...d.spend, { ...e, id: uid("S"), enteredAt: Date.now(), enteredBy: me }] }));
+      mutate((d) => ({ ...d, spend: [...d.spend, { ...e, id: uid("S"), enteredAt: clock(), enteredBy: me }] }));
     },
     updateCompany(c: Company) { mutate((d) => ({ ...d, company: c })); },
     updateSettings(s: Partial<Settings>) { mutate((d) => ({ ...d, settings: { ...d.settings, ...s } })); },
@@ -310,7 +314,7 @@ function useDeskState() {
         return { ...d, agents: [...d.agents, { ...a, id, color: d.agents.length % 8 }] };
       });
     },
-    resetDemo() { setRaw(createDemoDB(Date.now())); setPreview("data"); setNow(Date.now()); },
+    resetDemo() { setRaw(createDemoDB(clock())); setPreview("data"); setNow(clock()); },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [me, mutate]);
 

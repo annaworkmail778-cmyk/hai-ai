@@ -1,5 +1,13 @@
 /* Time helpers. Everything runs in the browser's local time (the app renders client-side only, so no SSR mismatch). */
 
+/**
+ * App clock. Normally the real time; presentation mode (see lib/presentation.ts) shifts it so the demo
+ * always shows the same time of day. Use `clock()` instead of `Date.now()` for anything shown to users.
+ */
+let clockOffset = 0;
+export const clock = () => Date.now() + clockOffset;
+export const setClockOffset = (ms: number) => { clockOffset = ms; };
+
 export const MIN = 60_000;
 export const HOUR = 60 * MIN;
 export const DAY = 24 * HOUR;

@@ -716,6 +716,11 @@ export const en = {
       resetDone: "Demo data reset",
       preview: "Preview page states",
       previewText: "Show how pages look while loading, with no data, or after an error. Your data is not changed.",
+      presentation: "Presentation mode",
+      presentationText: "For recording demo videos: resets the demo data, switches to Armenian and fixes the clock at 11:00 on a working day. The state preview below is hidden while it is on.",
+      presentationOn: "Presentation mode is on: the clock started at 11:00 today.",
+      presentationStart: "Start presentation mode",
+      presentationStop: "Turn off",
       previewStates: { data: "Data", empty: "Empty", loading: "Loading", error: "Error" },
     },
     about: {

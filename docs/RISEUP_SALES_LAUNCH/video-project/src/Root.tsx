@@ -1,0 +1,15 @@
+import React from "react";
+import { Composition } from "remotion";
+import timeline from "./timeline.json";
+import { Video, totalSeconds } from "./Video";
+
+const fps = timeline.fps;
+
+export const Root: React.FC = () => (
+  <>
+    <Composition id="DemoVideo" component={Video} defaultProps={{ video: "demo" as const, subtitles: true }} durationInFrames={Math.round(totalSeconds("demo") * fps)} fps={fps} width={timeline.demo.width} height={timeline.demo.height} />
+    <Composition id="DemoVideoNoSubs" component={Video} defaultProps={{ video: "demo" as const, subtitles: false }} durationInFrames={Math.round(totalSeconds("demo") * fps)} fps={fps} width={timeline.demo.width} height={timeline.demo.height} />
+    <Composition id="Reel" component={Video} defaultProps={{ video: "reel" as const, subtitles: true }} durationInFrames={Math.round(totalSeconds("reel") * fps)} fps={fps} width={timeline.reel.width} height={timeline.reel.height} />
+    <Composition id="ReelNoSubs" component={Video} defaultProps={{ video: "reel" as const, subtitles: false }} durationInFrames={Math.round(totalSeconds("reel") * fps)} fps={fps} width={timeline.reel.width} height={timeline.reel.height} />
+  </>
+);
