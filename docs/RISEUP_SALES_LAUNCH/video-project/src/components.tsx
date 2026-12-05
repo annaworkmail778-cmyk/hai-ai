@@ -325,7 +325,7 @@ export const ReelCta: React.FC<{ times?: number[]; tagline?: string }> = ({ time
 };
 
 /** Big centred statement (replaces the subtitle while on screen). */
-export const Statement: React.FC<{ text: string }> = ({ text }) => {
+export const Statement: React.FC<{ text: string; logo?: boolean }> = ({ text, logo }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const [head, tail] = text.split("՝");
@@ -333,8 +333,13 @@ export const Statement: React.FC<{ text: string }> = ({ text }) => {
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", fontFamily: FONT, opacity: out }}>
       <div style={{ color: "#fff", fontSize: 76, fontWeight: 800, textAlign: "center", lineHeight: 1.2, textShadow: "0 6px 40px rgba(0,0,0,.7)" }}>
-        <div style={appear(frame, 0, 16)}>{head}՝</div>
-        <div style={{ ...appear(frame, 14, 16), color: ACCENT }}>{tail}</div>
+        {logo ? (
+          <div style={{ ...appear(frame, 0, 18), display: "flex", justifyContent: "center", marginBottom: 90 }}>
+            <Lockup scale={0.62} p={interpolate(frame, [2, 24], [0, 1], { ...clamp, easing: ease })} text={interpolate(frame, [14, 30], [0, 1], clamp)} />
+          </div>
+        ) : null}
+        <div style={appear(frame, logo ? 16 : 0, 16)}>{head}՝</div>
+        <div style={{ ...appear(frame, logo ? 30 : 14, 16), color: ACCENT }}>{tail}</div>
       </div>
     </AbsoluteFill>
   );
@@ -480,5 +485,123 @@ export const Questions: React.FC<{ items: string[]; at: number[]; until: number 
         );
       })}
     </AbsoluteFill>
+  );
+};
+
+export type Beat = {
+  type: "title" | "stamp" | "bubble";
+  at: number;
+  dur: number;
+  text?: string;
+  lines?: string[];
+  hot?: string[];
+  /** title: when each line comes in (scene seconds); -1 = on screen from the first frame */
+  times?: number[];
+  sender?: string;
+  time?: string;
+  status?: string;
+  statusAt?: number;
+};
+
+const spring = (frame: number, at: number, len: number) => interpolate(frame, [at, at + len], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
+
+/** Kinetic headline: lines rise in from a mask; words listed in `hot` are drawn in the accent colour. */
+const BeatTitle: React.FC<{ beat: Beat; frame: number; fps: number }> = ({ beat, frame, fps }) => {
+  const end = (beat.at + beat.dur) * fps;
+  const out = interpolate(frame, [end - 8, end], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", fontFamily: FONT, opacity: out }}>
+      {(beat.lines ?? []).map((line, i) => {
+        const at = (beat.times?.[i] ?? beat.at) * fps;
+        const p = at < 0 ? 1 : interpolate(frame, [at, at + 12], [0, 1], { ...clamp, easing: ease });
+        return (
+          <div key={i} style={{ overflow: "hidden", padding: "4px 20px" }}>
+            <div style={{ transform: `translateY(${(1 - p) * 110}%)`, opacity: p, whiteSpace: "nowrap", color: "#fff", fontSize: 88, fontWeight: 800, lineHeight: 1.16, textShadow: "0 6px 40px rgba(0,0,0,.65)" }}>
+              {line.split(" ").map((w, wi) => (
+                <span key={wi} style={{ color: (beat.hot ?? []).some((h) => w.startsWith(h)) ? ACCENT : undefined }}>
+                  {wi ? " " : ""}
+                  {w}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+/** A rubber stamp that slams onto the picture. */
+const BeatStamp: React.FC<{ beat: Beat; frame: number; fps: number }> = ({ beat, frame, fps }) => {
+  const at = beat.at * fps;
+  const end = (beat.at + beat.dur) * fps;
+  const p = interpolate(frame, [at, at + 6], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+  const scale = interpolate(p, [0, 1], [2.4, 1]);
+  const shake = frame >= at + 6 && frame < at + 12 ? Math.sin((frame - at) * 3) * 6 : 0;
+  const flash = interpolate(frame, [at + 6, at + 14], [0.35, 0], clamp);
+  const out = interpolate(frame, [end - 8, end], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", fontFamily: FONT, opacity: out }}>
+      <AbsoluteFill style={{ background: "#fff", opacity: frame >= at + 6 ? flash : 0 }} />
+      <div style={{ opacity: p, transform: `translate(${shake}px, ${shake / 2}px) rotate(-7deg) scale(${scale})`, border: `10px solid ${ACCENT}`, borderRadius: 28, padding: "26px 48px", background: "rgba(13,14,16,.55)", color: ACCENT, fontSize: 96, fontWeight: 900, letterSpacing: ".06em", whiteSpace: "nowrap", boxShadow: "0 30px 90px rgba(0,0,0,.5)" }}>
+        {beat.text}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** An incoming-message card (generic, no app branding); `status` shows later that nobody answered. */
+const BeatBubble: React.FC<{ beat: Beat; frame: number; fps: number }> = ({ beat, frame, fps }) => {
+  const at = beat.at * fps;
+  const end = (beat.at + beat.dur) * fps;
+  const p = spring(frame, at, 16);
+  const out = interpolate(frame, [end - 8, end], [1, 0], clamp);
+  const sAt = (beat.statusAt ?? 99) * fps;
+  const s = spring(frame, sAt, 12);
+  const dimCard = interpolate(frame, [sAt, sAt + 10], [1, 0.72], clamp);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", fontFamily: FONT, paddingTop: 430, opacity: out }}>
+      <div style={{ width: 880, transform: `translateY(${(1 - p) * -160}px) scale(${0.9 + 0.1 * p})`, opacity: Math.min(1, p * 1.4) * dimCard, background: "rgba(246,246,244,.94)", borderRadius: 40, padding: "30px 34px", boxShadow: "0 30px 90px rgba(0,0,0,.55)", display: "flex", gap: 26, alignItems: "flex-start" }}>
+        <div style={{ flex: "none", width: 76, height: 76, borderRadius: 22, background: ACCENT, display: "grid", placeItems: "center" }}>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+          </svg>
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", color: "#55585f", fontSize: 30, fontWeight: 600 }}>
+            <span>{beat.sender}</span>
+            <span>{beat.time}</span>
+          </div>
+          <div style={{ color: INK, fontSize: 42, fontWeight: 650, lineHeight: 1.25, marginTop: 8 }}>{beat.text}</div>
+        </div>
+      </div>
+      {beat.status ? (
+        <div style={{ marginTop: 26, opacity: s, transform: `scale(${0.7 + 0.3 * s})`, display: "flex", alignItems: "center", gap: 14, background: "rgba(13,14,16,.85)", border: "2px solid rgba(255,92,22,.7)", color: "#fff", fontSize: 36, fontWeight: 700, padding: "14px 28px", borderRadius: 999 }}>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2.4" strokeLinecap="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          {beat.status}
+        </div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+/** Scene-level kinetic beats (times are relative to the scene). */
+export const Beats: React.FC<{ beats: Beat[] }> = ({ beats }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return (
+    <>
+      {beats.map((b, i) => {
+        const from = Math.max(0, b.at) * fps;
+        const to = (b.at + b.dur) * fps;
+        if (frame < from - (b.times?.some((x) => x < 0) ? from : 0) || frame >= to) return null;
+        if (b.type === "stamp") return <BeatStamp key={i} beat={b} frame={frame} fps={fps} />;
+        if (b.type === "bubble") return <BeatBubble key={i} beat={b} frame={frame} fps={fps} />;
+        return <BeatTitle key={i} beat={b} frame={frame} fps={fps} />;
+      })}
+    </>
   );
 };

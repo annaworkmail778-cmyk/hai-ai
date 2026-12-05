@@ -2,9 +2,9 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import assets from "./generated/assets.json";
 import timeline from "./timeline.json";
-import { Clip, ClipView, ClosingCard, Countdown, Cue, Fx, Questions, HonestyTag, HookText, INK, LogoReveal, ReelCta, SceneTitle, Statement, Subtitles, hasAsset } from "./components";
+import { Beat, Beats, Clip, ClipView, ClosingCard, Countdown, Cue, Fx, Questions, HonestyTag, HookText, INK, LogoReveal, ReelCta, SceneTitle, Statement, Subtitles, hasAsset } from "./components";
 
-export type VideoName = "demo" | "reel" | "adA";
+export type VideoName = "demo" | "reel" | "adA" | "adB";
 export type VideoProps = { video: VideoName; subtitles: boolean };
 
 type Scene = {
@@ -15,8 +15,9 @@ type Scene = {
   cues: [number, number, string][];
   clips: Clip[];
   title?: { text: string; at: number; dur: number };
-  statement?: { text: string; at: number; dur: number };
+  statement?: { text: string; at: number; dur: number; logo?: boolean };
   questions?: { items: string[]; at: number[]; until: number };
+  beats?: Beat[];
 };
 type Config = { width: number; height: number; honestyTag: string; fx?: { src: string; at: number; dur: number; startFrom?: number; rate?: number; opacity?: number }[]; scenes: Scene[]; countdown?: { start: number; end: number; until: number } };
 
@@ -44,6 +45,7 @@ const hiddenRanges = (name: VideoName): [number, number][] => [
   ...flatClips(name)
     .filter(({ clip }) => clip.overlay && TEXT_OVERLAYS.has(clip.overlay))
     .map(({ clip, start }) => [start, start + clip.dur] as [number, number]),
+  ...config(name).scenes.flatMap((s) => (s.beats ?? []).map((b) => [s.start + Math.max(0, b.at), s.start + b.at + b.dur] as [number, number])),
   ...config(name).scenes.filter((s) => s.questions).map((s) => [s.start + s.questions!.at[0], s.start + s.questions!.until] as [number, number]),
   ...config(name).scenes.filter((s) => s.statement).map((s) => [s.start + s.statement!.at, s.start + s.statement!.at + s.statement!.dur] as [number, number]),
 ];
@@ -105,6 +107,7 @@ export const Video: React.FC<VideoProps> = ({ video, subtitles }) => {
               <SceneTitle text={scene.title.text} vertical={vertical} />
             </Sequence>
           ) : null}
+          {scene.beats ? <Beats beats={scene.beats} /> : null}
           {scene.questions ? (
             <Sequence from={0} durationInFrames={f(scene.questions.until)} name="questions">
               <Questions {...scene.questions} />
@@ -112,7 +115,7 @@ export const Video: React.FC<VideoProps> = ({ video, subtitles }) => {
           ) : null}
           {scene.statement ? (
             <Sequence from={f(scene.statement.at)} durationInFrames={f(scene.statement.dur)} name="statement">
-              <Statement text={scene.statement.text} />
+              <Statement text={scene.statement.text} logo={scene.statement.logo} />
             </Sequence>
           ) : null}
           {hasAsset(scene.vo.src) ? (

@@ -825,5 +825,323 @@
     ]
    }
   ]
+ },
+ "adB": {
+  "width": 1080,
+  "height": 1920,
+  "subtitles": "ad-b-hy.srt",
+  "honestyTag": "Իրական ինտերֆեյս · դեմո տվյալներ",
+  "fx": [
+   {
+    "src": "ai-generated/transitions/T01-light-sweep-9x16.mp4",
+    "at": 9.0,
+    "dur": 1.4,
+    "startFrom": 0.6,
+    "rate": 1.6,
+    "opacity": 0.85
+   },
+   {
+    "src": "ai-generated/transitions/T02-orange-line-9x16.mp4",
+    "at": 20.3,
+    "dur": 1.4,
+    "startFrom": 1.2,
+    "rate": 1.4,
+    "opacity": 0.7
+   }
+  ],
+  "scenes": [
+   {
+    "id": "B1-hook",
+    "start": 0,
+    "dur": 2.7,
+    "vo": {
+     "src": "voiceover/ad-b/B01.mp3",
+     "at": 0.05
+    },
+    "cues": [
+     [
+      0,
+      2.37,
+      "Այս զույգը պատրաստ էր գնել ձեր գույքը։"
+     ]
+    ],
+    "beats": [
+     {
+      "type": "title",
+      "lines": [
+       "Այս զույգը",
+       "պատրաստ էր գնել",
+       "ձեր գույքը"
+      ],
+      "hot": [
+       "ձեր"
+      ],
+      "at": 0,
+      "dur": 2.7,
+      "times": [
+       -1,
+       -1,
+       0.9
+      ]
+     }
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/ads/B-S01-couple-signing.mp4",
+      "startFrom": 3.05,
+      "dur": 1.4,
+      "kind": "ai",
+      "dim": 0.35
+     },
+     {
+      "src": "ai-generated/ads/B-S01-couple-signing.mp4",
+      "startFrom": 0.05,
+      "dur": 1.3,
+      "kind": "ai",
+      "dim": 0.35,
+      "cut": true
+     }
+    ]
+   },
+   {
+    "id": "B2-lost",
+    "start": 2.7,
+    "dur": 6.5,
+    "vo": {
+     "src": "voiceover/ad-b/B02.mp3",
+     "at": 0
+    },
+    "cues": [
+     [
+      0.2,
+      1.2,
+      "Նրանք գրեցին…"
+     ],
+     [
+      1.47,
+      2.3,
+      "սպասեցին…"
+     ],
+     [
+      2.6,
+      3.84,
+      "և գնեցին ուրիշից։"
+     ],
+     [
+      4.21,
+      6.17,
+      "Իսկ դուք այդպես էլ չիմացաք։"
+     ]
+    ],
+    "beats": [
+     {
+      "type": "bubble",
+      "text": "Բարև Ձեզ, բնակարանը դեռ հասանելի՞ է։",
+      "sender": "Նոր հաղորդագրություն",
+      "time": "21:47",
+      "at": 0.05,
+      "dur": 2.55,
+      "status": "Պատասխան չկա",
+      "statusAt": 1.45
+     },
+     {
+      "type": "title",
+      "lines": [
+       "Նրանք գրեցին…"
+      ],
+      "at": 0.2,
+      "dur": 1.25
+     },
+     {
+      "type": "title",
+      "lines": [
+       "սպասեցին…"
+      ],
+      "at": 1.45,
+      "dur": 1.15
+     },
+     {
+      "type": "stamp",
+      "text": "ԳՆԵՑԻՆ ՈՒՐԻՇԻՑ",
+      "at": 2.6,
+      "dur": 1.55
+     },
+     {
+      "type": "title",
+      "lines": [
+       "Իսկ դուք",
+       "այդպես էլ",
+       "չիմացաք"
+      ],
+      "hot": [
+       "չիմացաք"
+      ],
+      "at": 4.15,
+      "dur": 2.35,
+      "times": [
+       4.2,
+       4.55,
+       5.3
+      ]
+     }
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/ads/B-S02a-unanswered-phone.mp4",
+      "startFrom": 0.9,
+      "dur": 1.4,
+      "kind": "ai",
+      "cut": true
+     },
+     {
+      "src": "ai-generated/ads/B-S02b-couple-waiting.mp4",
+      "startFrom": 3.5,
+      "dur": 1.2,
+      "kind": "ai",
+      "dim": 0.35
+     },
+     {
+      "src": "ai-generated/ads/B-S01-couple-signing.mp4",
+      "startFrom": 1.5,
+      "dur": 1.5,
+      "kind": "ai",
+      "dim": 0.3,
+      "cut": true
+     },
+     {
+      "src": "ai-generated/ads/B-S02c-owner-unaware.mp4",
+      "startFrom": 0.3,
+      "dur": 2.4,
+      "kind": "ai",
+      "dim": 0.35,
+      "cut": true
+     }
+    ]
+   },
+   {
+    "id": "B3-turn",
+    "start": 9.2,
+    "dur": 4.4,
+    "vo": {
+     "src": "voiceover/ad-b/B03.mp3",
+     "at": 0.1
+    },
+    "cues": [
+     [
+      0.25,
+      4.04,
+      "RISEUP Revenue Desk-ում յուրաքանչյուր\nհայտ ունի իր պատասխանատուն։"
+     ]
+    ],
+    "statement": {
+     "text": "Յուրաքանչյուր հայտ՝ իր պատասխանատուով",
+     "at": 0.3,
+     "dur": 4.1,
+     "logo": true
+    },
+    "clips": [
+     {
+      "src": "coded/turn",
+      "dur": 4.4,
+      "kind": "ai",
+      "optional": true
+     }
+    ]
+   },
+   {
+    "id": "B4-product",
+    "start": 13.6,
+    "dur": 7.0,
+    "vo": {
+     "src": "voiceover/ad-b/B04.mp3",
+     "at": 0.05
+    },
+    "cues": [
+     [
+      0.18,
+      2.71,
+      "Դուք տեսնում եք, թե ով է\nսպասում պատասխանի,"
+     ],
+     [
+      2.86,
+      4.8,
+      "որ գործակալն է պատասխանատու,"
+     ],
+     [
+      4.8,
+      6.71,
+      "և որ գույքն է նրան\nհամապատասխանում։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 1.9,
+      "dur": 2.6,
+      "kind": "ui-mobile",
+      "rate": 0.6,
+      "label": "Ով է սպասում պատասխանի"
+     },
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 11.0,
+      "dur": 2.0,
+      "kind": "ui-mobile",
+      "rate": 0.6,
+      "label": "Պատասխանատու գործակալ"
+     },
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 16.6,
+      "dur": 2.4,
+      "kind": "ui-mobile",
+      "rate": 0.8,
+      "label": "Համապատասխան գույքեր"
+     }
+    ]
+   },
+   {
+    "id": "B5-cta",
+    "start": 20.6,
+    "dur": 6.9,
+    "vo": {
+     "src": "voiceover/ad-b/B05.mp3",
+     "at": 0.1
+    },
+    "cues": [
+     [
+      0.19,
+      1.77,
+      "RISEUP Revenue Desk։"
+     ],
+     [
+      2.11,
+      4.98,
+      "Մի կորցրեք գործարքներ\nանուշադրության պատճառով։"
+     ],
+     [
+      5.21,
+      6.37,
+      "Գրեք մեզ «ԴԵՄՈ»։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/reel-9x16/R-S04-cta-backdrop.mp4",
+      "startFrom": 1.5,
+      "dur": 6.9,
+      "kind": "ai",
+      "rate": 0.24,
+      "dim": 0.62,
+      "overlay": "cta-reel",
+      "overlayTimes": [
+       2.1,
+       5.2
+      ],
+      "tagline": "Մի կորցրեք գործարքներ՝ անուշադրության պատճառով"
+     }
+    ]
+   }
+  ]
  }
 }
