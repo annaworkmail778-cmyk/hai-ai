@@ -6,7 +6,7 @@ import type { DemoId } from "@/components/demos/registry";
 /**
  * PORTFOLIO CONTENT SCHEMA
  * Every project is one file in src/content/projects/ that exports a `Project`.
- * See PROJECT_CONTENT_GUIDE.md for the step-by-step workflow.
+ * See docs/website/PROJECT_CONTENT_GUIDE.md for the step-by-step workflow.
  */
 
 /** Text with English required and other languages optional (falls back to English). */

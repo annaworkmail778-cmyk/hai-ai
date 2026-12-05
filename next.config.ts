@@ -8,7 +8,7 @@ const securityHeaders = [
 ];
 
 /*
- * Stable QR-code links for the RISEUP Hotel OS demo (separate app in business-os/).
+ * Stable QR-code links for the RISEUP Hotel OS demo (separate app in apps/hospitality-os/).
  * Printed cards point to riseup-group.com/go/h-a (presenter A) and /go/h-b (presenter B);
  * these redirect to the current demo deployment, so cards survive a URL change.
  * Safety: only these fixed paths exist, the destination comes from a server env var

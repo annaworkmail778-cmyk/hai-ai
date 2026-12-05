@@ -13,11 +13,10 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     ".old-site-backup/**",
-    // Remotion reels project (own package.json and tooling).
-    "reels/**",
-    // Hotel OS demo app (own package.json and tooling).
-    "business-os/**",
-    "revenue-desk/**",
+    // Product demos and video projects: each has its own package.json and tooling.
+    "apps/**",
+    // Documentation, including its render/check scripts.
+    "docs/**",
     // Alternate build output (NEXT_DIST_DIR, see next.config.ts).
     ".next-*/**",
   ]),

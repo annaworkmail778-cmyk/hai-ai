@@ -6,7 +6,7 @@
  * structured data (JSON-LD) and the contact page.
  *
  * Change values here — no component needs to change.
- * See BRAND_REPLACEMENT_GUIDE.md for the full checklist.
+ * See docs/website/BRAND_REPLACEMENT_GUIDE.md for the full checklist.
  */
 
 import type { Locale } from "@/i18n/config";

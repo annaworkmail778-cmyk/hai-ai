@@ -10,7 +10,7 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-/** Home-screen icon: the Riseup glyph on black (see BRAND_REPLACEMENT_GUIDE.md). */
+/** Home-screen icon: the Riseup glyph on black (see docs/website/BRAND_REPLACEMENT_GUIDE.md). */
 export default function AppleIcon() {
   return new ImageResponse(
     (

@@ -10,7 +10,7 @@ import type { Project } from "../types";
  *   3. Put real images in /public/projects/<your-slug>/ and reference them.
  *   4. Register the export in src/content/projects/index.ts.
  *
- * Full walkthrough: PROJECT_CONTENT_GUIDE.md
+ * Full walkthrough: docs/website/PROJECT_CONTENT_GUIDE.md
  *
  * Rules for real client work:
  *   - status: "client" only with the client's permission to publish.

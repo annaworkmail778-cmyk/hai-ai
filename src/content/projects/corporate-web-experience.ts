@@ -25,7 +25,7 @@ export const corporateWebExperience: Project = {
       ru: "Редакционный корпоративный сайт в браузере и на телефоне: крупный заголовок над архитектурным чертежом фасада.",
     },
   },
-  // Real screenshots go here once available (see PROJECT_CONTENT_GUIDE.md); the interactive demo shows the system meanwhile.
+  // Real screenshots go here once available (see docs/website/PROJECT_CONTENT_GUIDE.md); the interactive demo shows the system meanwhile.
   gallery: [],
   system: {
     nodes: [

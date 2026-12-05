@@ -24,7 +24,7 @@ export const realEstateSalesPlatform: Project = {
       ru: "Архитектурная планировка квартиры рядом с карточкой свободного объекта и сеткой доступности по дому.",
     },
   },
-  // Real screenshots go here once available (see PROJECT_CONTENT_GUIDE.md); the interactive demo shows the system meanwhile.
+  // Real screenshots go here once available (see docs/website/PROJECT_CONTENT_GUIDE.md); the interactive demo shows the system meanwhile.
   gallery: [],
   system: {
     nodes: [
