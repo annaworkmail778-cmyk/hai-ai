@@ -17,7 +17,7 @@ This repository holds the company website, the three product demos, the sales ma
 | [`apps/site-reels`](apps/site-reels) | Remotion project for the earlier website and Instagram reels. | see its `package.json` |
 | [`docs/real-estate`](docs/real-estate) | Revenue Desk: product research (`research/`), sales kit, deck, one-pager, demo video and ads (`sales-launch/`), developer implementation pack (`lead-desk-pack/`). | |
 | [`docs/hospitality`](docs/hospitality) | Hotel OS (`hotel/`), Restaurant OS (`restaurant/`) and their shared vision, architecture and offers (`shared/`). | |
-| [`docs/business`](docs/business) | Company launch, sales system and CRM, marketing plans and scripts, partnership proposal. | |
+| [`docs/business`](docs/business) | Company launch, sales system and CRM, marketing plans and scripts, partnership proposal, the [20-day plan](docs/business/plan-20-days-10k.md). | |
 | [`docs/website`](docs/website) | How the website is built and edited: content, brand, assets. | |
 | [`docs/archive`](docs/archive) | Earlier plans that were replaced. Kept for history only. | |
 
