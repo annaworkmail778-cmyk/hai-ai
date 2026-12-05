@@ -3,16 +3,10 @@ import { notFound } from "next/navigation";
 import { brand } from "@/config/brand";
 import { isLocale, localeMeta, localePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getFeaturedProjects } from "@/content/projects";
 import { jsonLd, pageMetadata } from "@/lib/seo";
-import { ScrollIntro } from "@/components/sections/ScrollIntro";
-import { ScrollStatement } from "@/components/sections/ScrollStatement";
-import { FeaturedWork } from "@/components/sections/FeaturedWork";
-import { ProblemStory } from "@/components/sections/ProblemStory";
-import { CapabilitiesList } from "@/components/sections/CapabilitiesList";
-import { ProcessScroll } from "@/components/sections/ProcessScroll";
-import { PricingSection } from "@/components/sections/PricingPlans";
-import { WhyUs } from "@/components/sections/WhyUs";
+import { HomeHero } from "@/components/home/HomeHero";
+import { ProductShowcase } from "@/components/home/ProductShowcase";
+import { HowAndWhy } from "@/components/home/HowAndWhy";
 import { EditorialCTA } from "@/components/sections/EditorialCTA";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -67,28 +61,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
 
-      {/* 01–02 */}
-      <ScrollIntro intro={dict.intro} hero={dict.hero} examplesHref="#work" contactHref={localePath(lang, "/contact")} />
-      {/* 03 */}
-      <ScrollStatement
-        eyebrow={dict.statement.eyebrow}
-        line1={dict.statement.line1}
-        line2={dict.statement.line2}
-        note={dict.statement.note}
-      />
-      {/* 04 */}
-      <FeaturedWork locale={lang} dict={dict} projects={getFeaturedProjects()} />
-      {/* 05 */}
-      <ProblemStory t={dict.problems} />
-      {/* 06 */}
-      <CapabilitiesList locale={lang} dict={dict} />
-      {/* 07 */}
-      <PricingSection locale={lang} dict={dict} />
-      {/* 08 */}
-      <ProcessScroll t={dict.process} />
-      {/* 10 */}
-      <WhyUs t={dict.why} />
-      {/* 11 */}
+      <HomeHero locale={lang} />
+      <ProductShowcase locale={lang} />
+      <HowAndWhy locale={lang} />
       <EditorialCTA
         eyebrow={dict.cta.eyebrow}
         line1={dict.cta.line1}

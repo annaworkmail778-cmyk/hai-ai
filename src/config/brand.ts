@@ -18,7 +18,7 @@ export const COMPANY_NAME = "Riseup";
 export const TAGLINE = "AI tools that help small businesses grow.";
 
 /** One-sentence description used for SEO and social previews. */
-export const DESCRIPTION = "AI administrators, online booking, order systems, marketing and websites for businesses in Armenia.";
+export const DESCRIPTION = "Management systems for real estate agencies, hotels and restaurants.";
 
 type Localized = Record<Locale, string>;
 
@@ -42,8 +42,8 @@ export const brand = {
 
   description: {
     en: DESCRIPTION,
-    hy: "AI ադմինիստրատոր, առցանց ամրագրում, պատվերների համակարգ, մարքեթինգ և կայքեր Հայաստանի բիզնեսների համար։",
-    ru: "AI-администратор, онлайн-запись, система заказов, маркетинг и сайты для бизнеса в Армении.",
+    hy: "Կառավարման համակարգեր անշարժ գույքի գործակալությունների, հյուրանոցների և ռեստորանների համար։",
+    ru: "Системы управления для агентств недвижимости, гостиниц и ресторанов.",
   } satisfies Localized,
 
   /** Logo artwork: public/brand/*.svg; paths used by components live in src/config/logo.ts. */

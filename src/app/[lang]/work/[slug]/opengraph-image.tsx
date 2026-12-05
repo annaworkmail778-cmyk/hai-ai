@@ -4,6 +4,7 @@ import { defaultLocale, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pad2 } from "@/i18n/format";
 import { getProject, getProjects } from "@/content/projects";
+import { getProduct, products } from "@/content/products";
 import { localize, projectContent } from "@/content/localize";
 import type { SystemMap } from "@/content/types";
 import { og, OG_SIZE, OgGrid, OgWordmark, ogFonts } from "@/lib/og";
@@ -13,7 +14,7 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export function generateStaticParams() {
-  return locales.flatMap((lang) => getProjects().map((p) => ({ lang, slug: p.slug })));
+  return locales.flatMap((lang) => [...products, ...getProjects()].map((p) => ({ lang, slug: p.slug })));
 }
 
 type Group = "input" | "core" | "output";
@@ -125,6 +126,8 @@ export default async function Image({ params }: { params: Promise<{ lang: string
   const { lang, slug } = await params;
   const locale = isLocale(lang) ? lang : defaultLocale;
   const dict = getDictionary(locale);
+  const product = getProduct(slug);
+  if (product) return productImage(product.copy[locale]);
   const project = getProject(slug);
   if (!project) return new Response("Not found", { status: 404 });
   const c = projectContent(project, locale);
@@ -221,6 +224,27 @@ export default async function Image({ params }: { params: Promise<{ lang: string
         >
           <div style={{ display: "flex" }}>{c.industry}</div>
           <div style={{ display: "flex" }}>{String(project.year)}</div>
+        </div>
+      </div>
+    ),
+    { ...size, fonts: await ogFonts() },
+  );
+}
+
+/** Social image for the three systems: name, tagline and industry on black. */
+async function productImage(c: { name: string; tagline: string; industry: string }) {
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 64px 52px", background: og.ink, color: og.paper, fontFamily: og.sans, position: "relative" }}>
+        <OgGrid color="#121212" />
+        <OgWordmark color={og.paper} />
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: og.mono, fontSize: 16, letterSpacing: "0.08em", textTransform: "uppercase", color: og.mute }}>
+            <div style={{ width: 9, height: 9, background: og.signal }} />
+            {c.industry}
+          </div>
+          <div style={{ marginTop: 24, fontSize: 76, fontWeight: 500, lineHeight: 1.02, letterSpacing: "-0.03em" }}>{c.name}</div>
+          <div style={{ marginTop: 22, fontSize: 28, lineHeight: 1.35, color: og.mute, maxWidth: 900 }}>{c.tagline}</div>
         </div>
       </div>
     ),

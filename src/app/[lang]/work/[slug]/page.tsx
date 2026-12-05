@@ -7,6 +7,8 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { pad2 } from "@/i18n/format";
 import { getNextProject, getProject, getProjects } from "@/content/projects";
 import { projectContent } from "@/content/localize";
+import { getProduct, products } from "@/content/products";
+import { ProductPage } from "@/components/products/ProductPage";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
 import { RevealText, Reveal } from "@/components/motion/Reveal";
@@ -19,7 +21,7 @@ import { DemoPlayer } from "@/components/demos/DemoPlayer";
 import { CaseFilm, GalleryBlock, NextProject } from "@/components/portfolio/CaseStudyParts";
 
 export function generateStaticParams() {
-  return getProjects().map((p) => ({ slug: p.slug }));
+  return [...products, ...getProjects()].map((p) => ({ slug: p.slug }));
 }
 
 // Unknown slugs render on demand and call notFound() → localized 404.
@@ -27,6 +29,18 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/work/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
+  const product = getProduct(slug);
+  if (product && isLocale(lang)) {
+    const c = product.copy[lang];
+    return pageMetadata({
+      locale: lang,
+      path: `/work/${product.slug}`,
+      title: `${c.name} — ${c.industry}`,
+      description: c.summary,
+      type: "article",
+      ownImage: true,
+    });
+  }
   const project = getProject(slug);
   if (!isLocale(lang) || !project) return {};
   const c = projectContent(project, lang);
@@ -67,6 +81,11 @@ function Part({
 
 export default async function CaseStudyPage({ params }: PageProps<"/[lang]/work/[slug]">) {
   const { lang, slug } = await params;
+  const product = getProduct(slug);
+  if (product) {
+    if (!isLocale(lang)) notFound();
+    return <ProductPage product={product} locale={lang} />;
+  }
   const project = getProject(slug);
   if (!isLocale(lang) || !project) notFound();
 

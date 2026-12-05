@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
-import { capabilityOrder, navItems } from "@/config/navigation";
+import { navItems } from "@/config/navigation";
+import { products } from "@/content/products";
 import { localeMeta, localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 import { ButtonLink } from "@/components/ui/Button";
@@ -46,13 +47,13 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           <div className="col-span-2 md:col-span-3 lg:col-span-2">
             <ColumnTitle>{t.capabilities}</ColumnTitle>
             <ul className="space-y-3">
-              {capabilityOrder.map((id) => (
-                <li key={id}>
+              {products.map((p) => (
+                <li key={p.id}>
                   <Link
-                    href={localePath(locale, `/solutions#${id}`)}
+                    href={localePath(locale, `/work/${p.slug}`)}
                     className="link-underline pb-0.5 text-fg/85 hover:text-fg"
                   >
-                    {dict.capabilities.items[id].name}
+                    {p.copy[locale].industry}
                   </Link>
                 </li>
               ))}

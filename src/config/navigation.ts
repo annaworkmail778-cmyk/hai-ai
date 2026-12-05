@@ -5,8 +5,6 @@ type NavKey = keyof Dictionary["nav"];
 /** Primary navigation. Paths are locale-relative (prefixed at render time). */
 export const navItems = [
   { key: "work", href: "/work" },
-  { key: "solutions", href: "/solutions" },
-  { key: "pricing", href: "/pricing" },
   { key: "about", href: "/about" },
   { key: "contact", href: "/contact" },
 ] as const satisfies ReadonlyArray<{ key: NavKey; href: string }>;

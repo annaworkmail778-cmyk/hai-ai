@@ -1,12 +1,12 @@
 {
   "meta": {
     "home": {
-      "title": "AI administrator, booking, orders & websites for business in Armenia",
-      "description": "Riseup builds AI tools for small businesses in Armenia: an AI administrator for Instagram and WhatsApp, online booking, order systems, Google marketing and websites. Launch prices from 45 000 ֏."
+      "title": "Management systems for real estate agencies, hotels and restaurants",
+      "description": "RISEUP in Yerevan builds and sets up management systems for real estate agencies, hotels and restaurants: clients, bookings, staff and reports in one place."
     },
     "work": {
-      "title": "Examples",
-      "description": "Interactive examples: an AI administrator for a salon, orders for an Instagram shop, a real-estate system, marketing for a café and a company website."
+      "title": "Portfolio",
+      "description": "RISEUP Revenue Desk for real estate, RISEUP Hotel OS and RISEUP Restaurant OS, plus our other projects."
     },
     "solutions": {
       "title": "Products",
@@ -17,7 +17,7 @@
       "description": "Riseup is a small team in Yerevan that builds AI tools for local businesses."
     },
     "contact": {
-      "title": "Get a free demo",
+      "title": "Book a demo",
       "description": "Tell us about your business. We'll show you how Riseup would work for it — for free."
     },
     "notFound": {
@@ -25,7 +25,7 @@
     },
     "pricing": {
       "title": "Prices",
-      "description": "Riseup prices in Armenian dram: AI administrator from 45 000 ֏, orders from 70 000 ֏, marketing from 20 000 ֏ a month, AI video ads from 25 000 ֏, websites from 80 000 ֏."
+      "description": "Pricing is agreed after a demo, based on what your business needs."
     },
     "contest": {
       "title": "Giveaway: a free website for your business",
@@ -45,12 +45,12 @@
   },
   "nav": {
     "home": "Home",
-    "work": "Examples",
+    "work": "Portfolio",
     "solutions": "Products",
     "pricing": "Prices",
     "about": "About",
     "contact": "Contact",
-    "cta": "Free demo",
+    "cta": "Book a demo",
     "menu": "Menu",
     "close": "Close",
     "language": "Language",
@@ -498,15 +498,15 @@
   },
   "cta": {
     "eyebrow": "Next step",
-    "line1": "Tell us about your business in two lines.",
-    "line2": "We'll show you a free demo made for it.",
-    "primary": "Get a free demo",
+    "line1": "Want to see the system with your business as the example?",
+    "line2": "Book a 30-minute demo.",
+    "primary": "Book a demo",
     "secondary": "Write to us"
   },
   "footer": {
-    "statement": "AI administrator, booking, orders, marketing and websites for businesses in Armenia.",
+    "statement": "Management systems for real estate agencies, hotels and restaurants.",
     "navigation": "Navigation",
-    "capabilities": "Products",
+    "capabilities": "Systems",
     "contact": "Contact",
     "social": "Social",
     "language": "Language",
