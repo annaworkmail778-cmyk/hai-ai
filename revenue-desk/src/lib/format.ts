@@ -1,59 +1,75 @@
-/* Locale-aware formatters. Fixed time zone and locale so server and client render the same text. */
-import { LOCALE, t } from "./i18n";
-import { DAY, NOW, TODAY, TZ, dayStart } from "./time";
+/* Locale-aware formatting driven by the dictionaries (not Intl), so Armenian renders the same in every browser. */
+import type { Dict } from "./i18n/en";
+import { DAY, HOUR, MIN, addDays, sameDay, startOfDay } from "./time";
+import type { Currency } from "./types";
 
-const L = LOCALE.intl;
-const nf = new Intl.NumberFormat(L);
-const pf = new Intl.NumberFormat(L, { style: "percent", maximumFractionDigits: 0 });
-const timeF = new Intl.DateTimeFormat(L, { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const dayF = new Intl.DateTimeFormat(L, { timeZone: TZ, day: "numeric", month: "short" });
-const wdF = new Intl.DateTimeFormat(L, { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
-const longF = new Intl.DateTimeFormat(L, { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+export function makeFormat(t: Dict) {
+  const group = (n: number) => {
+    const s = Math.round(Math.abs(n)).toString();
+    const out = s.replace(/\B(?=(\d{3})+(?!\d))/g, t.num.thousands === " " ? " " : t.num.thousands);
+    return (n < 0 ? "−" : "") + out;
+  };
+  const dec1 = (n: number) => (Math.round(n * 10) / 10).toString().replace(".", t.num.decimal);
+  const compactNum = (n: number) => {
+    const a = Math.abs(n);
+    if (a >= 1e6) return `${dec1(n / 1e6)}${t.num.m}`;
+    if (a >= 1e4) return `${Math.round(n / 1e3)}${t.num.k}`;
+    return group(n);
+  };
+  const two = (n: number) => String(n).padStart(2, "0");
 
-export const fmtNum = (n: number) => nf.format(Math.round(n));
-export const fmtPct = (x: number) => pf.format(x);
-
-/** AMD in full: "AMD 1,240,000". */
-export const fmtAMD = (n: number) => `AMD ${nf.format(Math.round(n))}`;
-/** AMD compact for KPIs: "AMD 1.24M", "AMD 86K". */
-export function fmtAMDShort(n: number) {
-  if (n >= 1_000_000) return `AMD ${(n / 1_000_000).toFixed(n >= 10_000_000 ? 1 : 2).replace(/\.?0+$/, "")}M`;
-  if (n >= 10_000) return `AMD ${Math.round(n / 1000)}K`;
-  return fmtAMD(n);
+  const f = {
+    num: (n: number | null | undefined) => (n === null || n === undefined || !Number.isFinite(n) ? t.common.none : group(n)),
+    pct: (r: number | null | undefined) => (r === null || r === undefined || !Number.isFinite(r) ? t.common.none : `${Math.round(r * 100)}%`),
+    money: (n: number | null | undefined, cur: Currency = "AMD") => {
+      if (n === null || n === undefined || !Number.isFinite(n)) return t.common.none;
+      if (cur === "USD") return t.num.amdBefore ? `$${group(n)}` : `${group(n)} $`;
+      return t.num.amdBefore ? `${group(n)} ֏` : `${group(n)} ֏`;
+    },
+    moneyShort: (n: number | null | undefined, cur: Currency = "AMD") => {
+      if (n === null || n === undefined || !Number.isFinite(n)) return t.common.none;
+      const v = Math.abs(n) >= 1e4 ? compactNum(n) : group(n);
+      return cur === "USD" ? (t.num.amdBefore ? `$${v}` : `${v} $`) : `${v} ֏`;
+    },
+    /** Minutes as "12 min", "2 h 05 min", "3 d 4 h". */
+    dur: (m: number | null | undefined) => {
+      if (m === null || m === undefined || !Number.isFinite(m)) return t.common.none;
+      const x = Math.max(0, Math.round(m));
+      if (x < 60) return `${x} ${t.date.min}`;
+      if (x < 60 * 24) return `${Math.floor(x / 60)} ${t.date.h} ${two(x % 60)} ${t.date.min}`;
+      return `${Math.floor(x / 1440)} ${t.date.d} ${Math.floor((x % 1440) / 60)} ${t.date.h}`;
+    },
+    time: (ts: number) => { const d = new Date(ts); return `${two(d.getHours())}:${two(d.getMinutes())}`; },
+    day: (ts: number) => { const d = new Date(ts); return t.date.short(d.getDate(), t.date.monthsShort[d.getMonth()]); },
+    dayLong: (ts: number) => { const d = new Date(ts); return t.date.long(d.getDate(), t.date.monthsGen[d.getMonth()], d.getFullYear()); },
+    weekday: (ts: number) => t.date.weekdays[new Date(ts).getDay()],
+    weekdayShort: (ts: number) => t.date.weekdaysShort[new Date(ts).getDay()],
+    month: (ts: number) => { const d = new Date(ts); return `${t.date.months[d.getMonth()]} ${d.getFullYear()}`; },
+    /** "Today", "Tomorrow", "Yesterday", or "Mon, 5 Dec". */
+    dayName: (ts: number, now: number) => {
+      if (sameDay(ts, now)) return t.date.today;
+      if (sameDay(ts, addDays(now, 1))) return t.date.tomorrow;
+      if (sameDay(ts, addDays(now, -1))) return t.date.yesterday;
+      return `${t.date.weekdaysShort[new Date(ts).getDay()]}, ${f.day(ts)}`;
+    },
+    /** "Today 14:30", "Mon, 5 Dec 14:30". */
+    when: (ts: number, now: number) => `${f.dayName(ts, now)} ${f.time(ts)}`,
+    rel: (ts: number, now: number) => {
+      const diff = now - ts;
+      const a = Math.abs(diff);
+      if (a < MIN) return t.date.ago.now;
+      if (diff > 0) {
+        if (a < HOUR) return t.date.ago.min(Math.round(a / MIN));
+        if (a < DAY) return t.date.ago.hour(Math.round(a / HOUR));
+        return t.date.ago.day(Math.round((startOfDay(now) - startOfDay(ts)) / DAY));
+      }
+      if (a < HOUR) return t.date.inFuture.min(Math.round(a / MIN));
+      if (a < DAY) return t.date.inFuture.hour(Math.round(a / HOUR));
+      return t.date.inFuture.day(Math.round((startOfDay(ts) - startOfDay(now)) / DAY));
+    },
+  };
+  return f;
 }
+export type Fmt = ReturnType<typeof makeFormat>;
 
-/** Minutes as "7 min", "1 h 12 min", "2 d 3 h". */
-export function fmtMin(m: number | null | undefined) {
-  if (m === null || m === undefined || Number.isNaN(m)) return t.common.none;
-  const r = Math.round(m);
-  if (r < 60) return `${r} min`;
-  if (r < 60 * 24) {
-    const h = Math.floor(r / 60), mm = r % 60;
-    return mm ? `${h} h ${mm} min` : `${h} h`;
-  }
-  const d = Math.floor(r / 1440), h = Math.floor((r % 1440) / 60);
-  return h ? `${d} d ${h} h` : `${d} d`;
-}
-
-export const fmtTime = (ts: number) => timeF.format(ts);
-export const fmtDay = (ts: number) => dayF.format(ts);
-export const fmtWeekday = (ts: number) => wdF.format(ts);
-export const fmtLong = (ts: number) => longF.format(ts);
-
-/** "Today 14:05", "Yesterday 09:12", "Mon 30 Nov 11:00". */
-export function fmtWhen(ts: number) {
-  const d = dayStart(ts);
-  if (d === TODAY) return `${t.common.today} ${fmtTime(ts)}`;
-  if (d === TODAY - DAY) return `${t.common.yesterday} ${fmtTime(ts)}`;
-  if (d === TODAY + DAY) return `${t.common.tomorrow} ${fmtTime(ts)}`;
-  return `${fmtWeekday(ts)}, ${fmtTime(ts)}`;
-}
-
-/** Relative to demo now: "12 min ago", "in 2 h". */
-export function fmtRel(ts: number) {
-  const diff = Math.round((NOW - ts) / 60000);
-  if (diff >= 0) return diff < 1 ? "just now" : `${fmtMin(diff)} ${t.common.ago}`;
-  return `${t.common.inTime} ${fmtMin(-diff)}`;
-}
-
-export const initials = (name: string) => name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();

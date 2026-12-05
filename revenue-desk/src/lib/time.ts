@@ -1,103 +1,92 @@
-/*
- * Demo clock and business-hours maths. All times are epoch milliseconds; the company works in Asia/Yerevan (UTC+4, no DST),
- * so local fields are read with getUTC* after shifting by 4 h. This keeps server and client rendering identical.
- */
-export const TZ = "Asia/Yerevan";
-const OFFSET = 4 * 60 * 60 * 1000;
-export const MIN = 60 * 1000;
+/* Time helpers. Everything runs in the browser's local time (the app renders client-side only, so no SSR mismatch). */
+
+export const MIN = 60_000;
 export const HOUR = 60 * MIN;
 export const DAY = 24 * HOUR;
 
-/** Fixed demo "now": Friday 4 December 2026, 16:42 Yerevan time. */
-export const NOW = Date.UTC(2026, 11, 4, 16, 42) - OFFSET;
+export const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+export const addDays = (t: number, n: number) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+/** Monday 00:00 of the week containing t. */
+export const startOfWeek = (t: number) => { const d = new Date(startOfDay(t)); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return d.getTime(); };
+export const startOfMonth = (t: number) => { const d = new Date(startOfDay(t)); d.setDate(1); return d.getTime(); };
+export const sameDay = (a: number, b: number) => startOfDay(a) === startOfDay(b);
+/** Day offset from today (0 = today) at "HH:MM". */
+export const at = (now: number, dayOffset: number, hm: string) => { const [h, m] = hm.split(":").map(Number); const d = new Date(addDays(startOfDay(now), dayOffset)); d.setHours(h, m, 0, 0); return d.getTime(); };
+export const toLocalInput = (t: number) => { const d = new Date(t); const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+export const toDateInput = (t: number) => toLocalInput(t).slice(0, 10);
+export const fromLocalInput = (s: string) => { const t = new Date(s).getTime(); return Number.isFinite(t) ? t : NaN; };
 
-/** Start of the local day containing t. */
-export function dayStart(t: number) {
-  const l = t + OFFSET;
-  return l - (((l % DAY) + DAY) % DAY) - OFFSET;
+/* ---- working hours: response targets only count these minutes ---- */
+export const WORKING_HOURS: Record<number, [number, number] | null> = {
+  0: null, // Sunday
+  1: [9.5, 19], 2: [9.5, 19], 3: [9.5, 19], 4: [9.5, 19], 5: [9.5, 19],
+  6: [10, 16],
+};
+function openWindow(day: number): [number, number] | null {
+  const w = WORKING_HOURS[new Date(day).getDay()];
+  return w ? [day + w[0] * HOUR, day + w[1] * HOUR] : null;
 }
-export const TODAY = dayStart(NOW);
-
-/** Local timestamp for a day offset from today and "HH:MM". */
-export function at(dayOffset: number, hhmm: string) {
-  const [h, m] = hhmm.split(":").map(Number);
-  return TODAY + dayOffset * DAY + h * HOUR + m * MIN;
-}
-
-/** Local weekday, 0 = Sunday. */
-export function weekday(t: number) {
-  return new Date(t + OFFSET).getUTCDay();
-}
-export function localMinutes(t: number) {
-  const d = new Date(t + OFFSET);
-  return d.getUTCHours() * 60 + d.getUTCMinutes();
-}
-
-/** Working hours used for response targets (editable in Settings, UI only). Minutes from midnight; null = closed. */
-export const WORKING_HOURS: { day: number; open: number | null; close: number | null }[] = [
-  { day: 1, open: 9 * 60 + 30, close: 19 * 60 },
-  { day: 2, open: 9 * 60 + 30, close: 19 * 60 },
-  { day: 3, open: 9 * 60 + 30, close: 19 * 60 },
-  { day: 4, open: 9 * 60 + 30, close: 19 * 60 },
-  { day: 5, open: 9 * 60 + 30, close: 19 * 60 },
-  { day: 6, open: 10 * 60, close: 16 * 60 },
-  { day: 0, open: null, close: null },
-];
-function windowFor(dayStartMs: number): [number, number] | null {
-  const w = WORKING_HOURS.find((x) => x.day === weekday(dayStartMs));
-  if (!w || w.open === null || w.close === null) return null;
-  return [dayStartMs + w.open * MIN, dayStartMs + w.close * MIN];
-}
-export function isOpen(t: number) {
-  const w = windowFor(dayStart(t));
-  return !!w && t >= w[0] && t < w[1];
-}
-
-/** Business minutes between a and b (working hours only). */
+/** Minutes between a and b that fall inside working hours. */
 export function businessMinutes(a: number, b: number) {
   if (b <= a) return 0;
   let total = 0;
-  for (let d = dayStart(a); d < b; d += DAY) {
-    const w = windowFor(d);
+  for (let day = startOfDay(a); day < b; day = addDays(day, 1)) {
+    const w = openWindow(day);
     if (!w) continue;
-    const s = Math.max(a, w[0]);
-    const e = Math.min(b, w[1]);
+    const s = Math.max(a, w[0]), e = Math.min(b, w[1]);
     if (e > s) total += e - s;
   }
   return Math.round(total / MIN);
 }
-
-/** a + m business minutes. */
-export function addBusinessMinutes(a: number, m: number) {
-  let left = m * MIN;
-  for (let d = dayStart(a); ; d += DAY) {
-    const w = windowFor(d);
-    if (!w) continue;
-    const s = Math.max(a, w[0]);
-    if (s >= w[1]) continue;
-    if (s + left <= w[1]) return s + left;
-    left -= w[1] - s;
-  }
-}
-
-export type RangeId = "today" | "yesterday" | "7d" | "30d" | "mtd";
-export const RANGE_IDS: RangeId[] = ["today", "yesterday", "7d", "30d", "mtd"];
-
-/** [from, to) for a range, plus the previous period of equal length for comparisons. */
-export function rangeBounds(r: RangeId): { from: number; to: number; prevFrom: number; prevTo: number } {
-  const end = TODAY + DAY;
-  switch (r) {
-    case "today":
-      return { from: TODAY, to: end, prevFrom: TODAY - DAY, prevTo: TODAY - DAY + (NOW - TODAY) };
-    case "yesterday":
-      return { from: TODAY - DAY, to: TODAY, prevFrom: TODAY - 2 * DAY, prevTo: TODAY - DAY };
-    case "7d":
-      return { from: TODAY - 6 * DAY, to: end, prevFrom: TODAY - 13 * DAY, prevTo: TODAY - 6 * DAY };
-    case "30d":
-      return { from: TODAY - 29 * DAY, to: end, prevFrom: TODAY - 59 * DAY, prevTo: TODAY - 29 * DAY };
-    case "mtd": {
-      const from = at(-3, "00:00"); // 1 December 2026
-      return { from, to: end, prevFrom: from - 30 * DAY, prevTo: from - 30 * DAY + (end - from) };
+/** The moment `minutes` working minutes after (or before, if negative) t. */
+export function shiftBusinessMinutes(t: number, minutes: number) {
+  let left = Math.abs(minutes) * MIN;
+  const dir = minutes >= 0 ? 1 : -1;
+  let cur = t;
+  for (let guard = 0; guard < 60 && left > 0; guard++) {
+    const day = startOfDay(cur);
+    const w = openWindow(day);
+    if (dir > 0) {
+      if (w && cur < w[1]) {
+        const s = Math.max(cur, w[0]);
+        const room = w[1] - s;
+        if (room >= left) return s + left;
+        left -= room;
+      }
+      cur = addDays(day, 1);
+    } else {
+      if (w && cur > w[0]) {
+        const e = Math.min(cur, w[1]);
+        const room = e - w[0];
+        if (room >= left) return e - left;
+        left -= room;
+      }
+      cur = day - 1;
     }
   }
+  return cur;
 }
+
+/** Next half-hour slot at least `hoursAhead` from now that falls inside viewing hours (10:00–19:00, not Sunday). */
+export function nextSlot(now: number, hoursAhead: number) {
+  let t = Math.ceil((now + hoursAhead * HOUR) / (30 * MIN)) * 30 * MIN;
+  for (let i = 0; i < 10; i++) {
+    const d = new Date(t);
+    const h = d.getHours() + d.getMinutes() / 60;
+    if (d.getDay() !== 0 && h >= 10 && h <= 18.5) return t;
+    const next = new Date(startOfDay(h > 18.5 || d.getDay() === 0 ? addDays(t, 1) : t));
+    next.setHours(11, 0, 0, 0);
+    t = next.getTime();
+  }
+  return t;
+}
+
+export type RangeId = "7d" | "30d" | "90d" | "month";
+export const RANGE_IDS: RangeId[] = ["7d", "30d", "90d", "month"];
+export function rangeBounds(r: RangeId, now: number) {
+  const to = now;
+  const from = r === "month" ? startOfMonth(now) : startOfDay(addDays(now, -(r === "7d" ? 6 : r === "30d" ? 29 : 89)));
+  const len = to - from;
+  return { from, to, prevFrom: from - len, prevTo: from };
+}
+export const within = (t: number | undefined, b: { from: number; to: number }) => t !== undefined && t >= b.from && t <= b.to;

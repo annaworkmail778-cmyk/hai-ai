@@ -1,233 +1,259 @@
 "use client";
-/* Settings: UI only. Inputs work locally; "Save" explains that nothing is stored in the prototype. */
-import { useState, type ReactNode } from "react";
-import { COMPANY, EMPLOYEES, LEADS, MANAGER, PROJECTS } from "@/lib/demo/data";
-import { t } from "@/lib/i18n";
-import { useDesk } from "@/lib/store";
-import { WORKING_HOURS } from "@/lib/time";
-import { Icon } from "../icons";
-import { Avatar, Badge, Button, Card, Field, Input, PageHeader, Select, Toggle, cn, td, th } from "../ui";
+import { useMemo, useState } from "react";
+import { useI18n } from "@/lib/i18n";
+import { STORAGE_VERSION } from "@/lib/demo/seed";
+import { isActive } from "@/lib/logic";
+import { useDesk, type Preview } from "@/lib/store";
+import { LANGS, ROLES, type Agent, type Lang, type Role } from "@/lib/types";
+import { AgentAvatar } from "../domain";
+import { Icon, type IconName } from "../icons";
+import { Badge, Button, Card, CardHeader, Confirm, Field, Input, Modal, PageHeader, Segmented, Select, Toggle, cn } from "../ui";
 
-type Section = keyof typeof t.settings.sections;
-const SECTIONS: Section[] = ["company", "team", "assignment", "notifications", "hours", "projects"];
+const SECTIONS = ["company", "team", "preferences", "deals", "integrations", "data", "about"] as const;
+const ICONS: Record<(typeof SECTIONS)[number], IconName> = { company: "building", team: "users", preferences: "sliders", deals: "coins", integrations: "link", data: "refresh", about: "info" };
+const PHONE = /^\+?[\d\s()-]{7,20}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function SettingsView() {
-  const { toast } = useDesk();
-  const [section, setSection] = useState<Section>("company");
-  const save = () => toast(t.settings.saved);
+  const { t } = useI18n();
   return (
-    <>
+    <div>
       <PageHeader title={t.settings.title} sub={t.settings.sub} />
-      <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <nav aria-label={t.settings.title} className="min-w-0">
-          <div className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:block lg:space-y-0.5 lg:px-0">
-            {SECTIONS.map((s) => (
-              <button key={s} type="button" onClick={() => setSection(s)} aria-current={section === s ? "true" : undefined} className={cn("h-9 shrink-0 rounded-md px-3 text-left text-base font-medium whitespace-nowrap transition-colors lg:w-full", section === s ? "bg-surface text-ink shadow-xs ring-1 ring-line" : "text-muted hover:text-ink")}>
-                {t.settings.sections[s]}
-              </button>
-            ))}
-          </div>
+      <div className="grid gap-6 lg:grid-cols-[200px_1fr]">
+        <nav aria-label={t.settings.title} className="no-print scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:self-start lg:px-0">
+          {SECTIONS.map((s) => (
+            <a key={s} href={`#${s}`} className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-subtle hover:text-ink">
+              <Icon name={ICONS[s]} size={16} />{t.settings.sections[s]}
+            </a>
+          ))}
         </nav>
-        <div className="min-w-0">
-          {section === "company" && <Company onSave={save} />}
-          {section === "team" && <Team onSave={save} />}
-          {section === "assignment" && <Assignment onSave={save} />}
-          {section === "notifications" && <Notifications onSave={save} />}
-          {section === "hours" && <Hours onSave={save} />}
-          {section === "projects" && <Projects onSave={save} />}
+        <div className="min-w-0 space-y-4">
+          <Company />
+          <Team />
+          <Preferences />
+          <Deals />
+          <Integrations />
+          <DemoData />
+          <About />
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
-function Panel({ title, sub, children, onSave, action }: { title: string; sub?: string; children: ReactNode; onSave?: () => void; action?: ReactNode }) {
+function Section({ id, children, right }: { id: (typeof SECTIONS)[number]; children: React.ReactNode; right?: React.ReactNode }) {
+  const { t } = useI18n();
   return (
-    <Card pad={false}>
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
-        <div>
-          <h2 className="text-md font-semibold">{title}</h2>
-          {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
-        </div>
-        {action}
-      </div>
-      <div className="px-4 py-5 sm:px-6">{children}</div>
-      {onSave && (
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line bg-canvas px-4 py-3 sm:px-6">
-          <span className="text-xs text-muted">{t.common.notSaved}</span>
-          <Button variant="primary" onClick={onSave}>{t.common.save}</Button>
-        </div>
-      )}
+    <Card as="section" className="scroll-mt-20">
+      <div id={id} className="-mt-20 pt-20" aria-hidden />
+      <CardHeader title={t.settings.sections[id]} icon={ICONS[id]} right={right} />
+      {children}
     </Card>
   );
 }
 
-function Company({ onSave }: { onSave: () => void }) {
-  return (
-    <Panel title={t.settings.sections.company} onSave={onSave}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t.settings.company.name}><Input defaultValue={COMPANY.name} /></Field>
-        <Field label={t.settings.company.legal}><Input defaultValue={COMPANY.legal} /></Field>
-        <Field label={t.settings.company.phone}><Input defaultValue={COMPANY.phone} inputMode="tel" /></Field>
-        <Field label={t.settings.company.timezone}><Select defaultValue="yerevan"><option value="yerevan">Asia/Yerevan (UTC+4)</option></Select></Field>
-        <Field label={t.settings.company.currency}><Select defaultValue="amd"><option value="amd">Armenian dram (AMD)</option></Select></Field>
-        <Field label={t.settings.company.language} hint="Armenian and Russian interfaces are planned.">
-          <Select defaultValue="en"><option value="en">English</option><option value="hy" disabled>Հայերեն (planned)</option><option value="ru" disabled>Русский (planned)</option></Select>
-        </Field>
-      </div>
-    </Panel>
+function Company() {
+  const desk = useDesk();
+  const { t, tx } = useI18n();
+  const c = desk.raw.company;
+  const [v, setV] = useState({ name: c.name, legalName: c.legalName, phone: c.phone, email: c.email, website: c.website, address: tx(c.address) });
+  const [err, setErr] = useState<Record<string, string | undefined>>({});
+  const dirty = v.name !== c.name || v.legalName !== c.legalName || v.phone !== c.phone || v.email !== c.email || v.website !== c.website || v.address !== tx(c.address);
+  const save = () => {
+    const e = { name: v.name.trim() ? undefined : t.validation.required, phone: v.phone.trim() && !PHONE.test(v.phone.trim()) ? t.validation.phone : undefined, email: v.email.trim() && !EMAIL.test(v.email.trim()) ? t.validation.email : undefined };
+    setErr(e);
+    if (Object.values(e).some(Boolean)) return;
+    desk.updateCompany({ ...v, name: v.name.trim(), address: v.address === tx(c.address) ? c.address : v.address });
+    desk.toast(t.settings.company.saved);
+  };
+  const F = (k: keyof typeof v, label: string, type = "text") => (
+    <Field label={label} error={err[k]} required={k === "name"} htmlFor={`co-${k}`}><Input id={`co-${k}`} type={type} value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} aria-invalid={!!err[k]} /></Field>
   );
-}
-
-function Team({ onSave }: { onSave: () => void }) {
   return (
-    <Panel title={t.settings.sections.team} sub={`${EMPLOYEES.length} members`} action={<Button size="sm" icon="plus" onClick={onSave}>{t.settings.team.invite}</Button>}>
-      <div className="-mx-4 overflow-x-auto sm:-mx-6">
-        <table className="w-full min-w-[620px] text-base">
-          <thead className="border-y border-line bg-canvas">
-            <tr>
-              <th className={th}>{t.settings.team.name}</th>
-              <th className={th}>{t.settings.team.role}</th>
-              <th className={th}>{t.settings.team.projects}</th>
-              <th className={th}>{t.settings.team.telegram}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {EMPLOYEES.map((e) => (
-              <tr key={e.id}>
-                <td className={td}><span className="flex items-center gap-2.5"><Avatar id={e.id} size={28} />{e.name}</span></td>
-                <td className={td}>
-                  <Select defaultValue={e.role} className="h-8 w-40 text-sm" aria-label={`${t.settings.team.role}: ${e.name}`}>
-                    <option value="owner">{t.roles.owner}</option>
-                    <option value="manager">{t.roles.manager}</option>
-                    <option value="agent">{t.roles.agent}</option>
-                  </Select>
-                </td>
-                <td className={cn(td, "text-sm text-ink-2")}>{e.projects.map((p) => PROJECTS.find((x) => x.id === p)!.name).join(", ")}</td>
-                <td className={td}>{e.telegram ? <Badge tone="ok" icon="check">{t.settings.team.linked}</Badge> : <Badge tone="warn" icon="alert">{t.settings.team.notLinked}</Badge>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-4 text-sm text-muted">Mariam hasn&apos;t linked Telegram yet, so her new-inquiry alerts fall back to email.</p>
-    </Panel>
-  );
-}
-
-function Assignment({ onSave }: { onSave: () => void }) {
-  const [method, setMethod] = useState<"rr" | "manual">("rr");
-  const [business, setBusiness] = useState(true);
-  return (
-    <Panel title={t.settings.sections.assignment} onSave={onSave}>
-      <fieldset>
-        <legend className="mb-2 text-sm font-medium text-ink-2">{t.settings.assignment.method}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {([["rr", t.settings.assignment.roundRobin, t.settings.assignment.roundRobinHelp], ["manual", t.settings.assignment.manual, t.settings.assignment.manualHelp]] as const).map(([id, label, help]) => (
-            <label key={id} className={cn("flex cursor-pointer gap-3 rounded-md border p-3", method === id ? "border-ink-2 bg-subtle" : "border-line-2 hover:bg-canvas")}>
-              <input type="radio" name="method" checked={method === id} onChange={() => setMethod(id)} className="mt-1 accent-[#0f1a2e]" />
-              <span><span className="block text-base font-medium">{label}</span><span className="mt-0.5 block text-sm text-muted">{help}</span></span>
-            </label>
-          ))}
+    <Section id="company">
+      <form className="grid gap-3.5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
+        {F("name", t.settings.company.name)}{F("legalName", t.settings.company.legal)}{F("phone", t.settings.company.phone, "tel")}{F("email", t.settings.company.email, "email")}{F("website", t.settings.company.website)}{F("address", t.settings.company.address)}
+        <div className="flex justify-end gap-2 sm:col-span-2">
+          {dirty && <Button onClick={() => setV({ name: c.name, legalName: c.legalName, phone: c.phone, email: c.email, website: c.website, address: tx(c.address) })}>{t.common.cancel}</Button>}
+          <Button type="submit" variant="primary" disabled={!dirty}>{t.common.saveChanges}</Button>
         </div>
-      </fieldset>
-      <div className="mt-5 grid gap-4 sm:grid-cols-3">
-        <Field label={t.settings.assignment.target} hint="Business minutes"><Select defaultValue="15"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></Select></Field>
-        <Field label={t.settings.assignment.escalation} hint="Business minutes"><Select defaultValue="30"><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></Select></Field>
-        <Field label={t.settings.assignment.escalateTo}><Select defaultValue={MANAGER.id}>{EMPLOYEES.filter((e) => e.role !== "agent").map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select></Field>
-      </div>
-      <div className="mt-5 flex items-start justify-between gap-4 rounded-md border border-line p-3">
-        <div><div className="text-base font-medium">{t.settings.assignment.businessOnly}</div><div className="text-sm text-muted">{t.settings.assignment.businessOnlyHelp}</div></div>
-        <Toggle on={business} onChange={setBusiness} label={t.settings.assignment.businessOnly} />
-      </div>
-    </Panel>
+      </form>
+    </Section>
   );
 }
 
-function Notifications({ onSave }: { onSave: () => void }) {
-  const items = [
-    ["newLead", t.settings.notifications.newLead, "Telegram", true],
-    ["reminder", t.settings.notifications.reminder, "Telegram", true],
-    ["escalation", t.settings.notifications.escalation, "Telegram", true],
-    ["ownerDaily", t.settings.notifications.ownerDaily, "Telegram + email", true],
-    ["weekly", t.settings.notifications.weekly, "Email", true],
-    ["followUpDigest", t.settings.notifications.followUpDigest, "Telegram", false],
-  ] as const;
-  const [on, setOn] = useState<Record<string, boolean>>(Object.fromEntries(items.map(([id, , , v]) => [id, v])));
+function Team() {
+  const desk = useDesk();
+  const { t, tx } = useI18n();
+  const [edit, setEdit] = useState<Agent | "new" | null>(null);
   return (
-    <Panel title={t.settings.sections.notifications} sub="Who is told what, and when" onSave={onSave}>
-      <ul className="divide-y divide-line rounded-md border border-line">
-        {items.map(([id, label, channel]) => (
-          <li key={id} className="flex items-center justify-between gap-4 px-3 py-3">
-            <div className="min-w-0">
-              <div className="text-base text-ink">{label}</div>
-              <div className="mt-0.5 flex items-center gap-1 text-sm text-muted"><Icon name="send" size={13} />{t.settings.notifications.channel}: {channel}</div>
-            </div>
-            <Toggle on={on[id]} onChange={(v) => setOn((s) => ({ ...s, [id]: v }))} label={label} />
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-sm text-muted">Messages carry the buyer&apos;s first name and the project, never the full phone number.</p>
-    </Panel>
-  );
-}
-
-const hhmm = (m: number | null) => (m === null ? "" : `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
-function Hours({ onSave }: { onSave: () => void }) {
-  const order = [1, 2, 3, 4, 5, 6, 0];
-  const [rows, setRows] = useState(WORKING_HOURS.map((w) => ({ ...w, isOpen: w.open !== null })));
-  return (
-    <Panel title={t.settings.sections.hours} sub={t.settings.hours.note} onSave={onSave}>
-      <ul className="divide-y divide-line rounded-md border border-line">
-        {order.map((d) => {
-          const r = rows.find((x) => x.day === d)!;
+    <Section id="team" right={<Button size="sm" icon="userPlus" onClick={() => setEdit("new")}>{t.settings.team.add}</Button>}>
+      <ul className="-mx-4 divide-y divide-line border-y border-line sm:-mx-5">
+        {desk.raw.agents.map((a) => {
+          const n = desk.raw.leads.filter((l) => l.agentId === a.id && isActive(l)).length;
           return (
-            <li key={d} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
-              <span className="w-28 text-base font-medium">{t.settings.days[d]}</span>
-              <Toggle on={r.isOpen} onChange={(v) => setRows((xs) => xs.map((x) => (x.day === d ? { ...x, isOpen: v } : x)))} label={`${t.settings.days[d]} open`} />
-              {r.isOpen ? (
-                <span className="flex items-center gap-2">
-                  <Input type="time" defaultValue={hhmm(r.open ?? 600)} className="h-8 w-28" aria-label={`${t.settings.days[d]} ${t.settings.hours.open}`} />
-                  <span className="text-muted">–</span>
-                  <Input type="time" defaultValue={hhmm(r.close ?? 1080)} className="h-8 w-28" aria-label={`${t.settings.days[d]} ${t.settings.hours.close}`} />
-                </span>
-              ) : (
-                <span className="text-sm text-muted">{t.settings.hours.closed}</span>
-              )}
+            <li key={a.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5", !a.active && "opacity-60")}>
+              <AgentAvatar agent={a} size={34} />
+              <div className="min-w-0 flex-1 basis-40">
+                <div className="flex items-center gap-2 text-sm font-medium">{tx(a.name)}{a.id === desk.raw.meId && <Badge tone="outline">{t.common.you}</Badge>}</div>
+                <div className="truncate text-xs text-muted">{t.role[a.role]} · {a.phone} · {a.email}</div>
+              </div>
+              <span className="text-xs text-muted">{t.settings.team.clients(n)}</span>
+              <Badge tone={a.active ? "ok" : "neutral"}>{a.active ? t.settings.team.active : t.settings.team.inactive}</Badge>
+              <Button size="sm" variant="ghost" icon="pencil" onClick={() => setEdit(a)} aria-label={`${t.common.edit}: ${tx(a.name)}`}>{t.common.edit}</Button>
             </li>
           );
         })}
       </ul>
-    </Panel>
+      <p className="mt-3 text-xs text-muted">{t.settings.team.deactivateHelp}</p>
+      {edit && <AgentForm agent={edit === "new" ? undefined : edit} onClose={() => setEdit(null)} />}
+    </Section>
   );
 }
 
-function Projects({ onSave }: { onSave: () => void }) {
+function AgentForm({ agent, onClose }: { agent?: Agent; onClose: () => void }) {
+  const desk = useDesk();
+  const { t, tx } = useI18n();
+  const [v, setV] = useState({ name: tx(agent?.name), role: (agent?.role ?? "agent") as Role, phone: agent?.phone ?? "", email: agent?.email ?? "", active: agent?.active ?? true });
+  const [err, setErr] = useState<Record<string, string | undefined>>({});
+  const isMe = agent?.id === desk.raw.meId;
+  const save = () => {
+    const e = { name: v.name.trim() ? undefined : t.validation.required, phone: !v.phone.trim() ? t.validation.required : PHONE.test(v.phone.trim()) ? undefined : t.validation.phone, email: v.email.trim() && !EMAIL.test(v.email.trim()) ? t.validation.email : undefined };
+    setErr(e);
+    if (Object.values(e).some(Boolean)) return;
+    desk.saveAgent({ id: agent?.id, name: agent && v.name === tx(agent.name) ? agent.name : v.name.trim(), role: v.role, phone: v.phone.trim(), email: v.email.trim(), active: isMe ? true : v.active, color: agent?.color ?? 0 });
+    desk.toast(t.settings.team.saved);
+    onClose();
+  };
   return (
-    <Panel title={t.settings.sections.projects} sub="Each project has its own team and inquiry sources" action={<Button size="sm" icon="plus" onClick={onSave}>{t.settings.projects.add}</Button>}>
-      <div className="grid gap-3 md:grid-cols-2">
-        {PROJECTS.map((p) => {
-          const team = EMPLOYEES.filter((e) => e.role === "agent" && e.projects.includes(p.id));
-          const count = LEADS.filter((l) => l.project === p.id).length;
+    <Modal open onClose={onClose} title={agent ? t.settings.team.edit : t.settings.team.add} footer={<><Button onClick={onClose}>{t.common.cancel}</Button><Button variant="primary" onClick={save}>{t.common.save}</Button></>}>
+      <form className="grid gap-3.5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
+        <Field label={t.settings.team.name} required error={err.name} htmlFor="ag-name"><Input id="ag-name" data-autofocus value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} aria-invalid={!!err.name} /></Field>
+        <Field label={t.settings.team.role} htmlFor="ag-role"><Select id="ag-role" value={v.role} onChange={(e) => setV({ ...v, role: e.target.value as Role })}>{ROLES.map((r) => <option key={r} value={r}>{t.role[r]}</option>)}</Select></Field>
+        <Field label={t.settings.team.phone} required error={err.phone} htmlFor="ag-phone"><Input id="ag-phone" type="tel" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} aria-invalid={!!err.phone} /></Field>
+        <Field label={t.settings.team.email} error={err.email} htmlFor="ag-email"><Input id="ag-email" type="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} aria-invalid={!!err.email} /></Field>
+        <div className="sm:col-span-2"><Toggle on={v.active} disabled={isMe} onChange={(x) => setV({ ...v, active: x })} label={t.settings.team.active} showLabel /><p className="mt-1 text-xs text-muted">{t.settings.team.deactivateHelp}</p></div>
+      </form>
+    </Modal>
+  );
+}
+
+function Preferences() {
+  const desk = useDesk();
+  const { t, lang, setLang } = useI18n();
+  const s = desk.raw.settings;
+  const names: Record<Lang, string> = { hy: "Հայերեն", ru: "Русский", en: "English" };
+  const set = (p: Partial<typeof s>) => { desk.updateSettings(p); desk.toast(t.settings.preferences.saved); };
+  const Row = ({ label, help, children }: { label: string; help?: string; children: React.ReactNode }) => (
+    <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+      <div className="min-w-0"><div className="text-sm font-medium">{label}</div>{help && <div className="text-xs text-muted">{help}</div>}</div>
+      {children}
+    </div>
+  );
+  return (
+    <Section id="preferences">
+      <div className="divide-y divide-line">
+        <Row label={t.settings.preferences.language} help={t.settings.preferences.languageHelp}>
+          <Segmented label={t.settings.preferences.language} value={lang} onChange={(l) => setLang(l)} items={LANGS.map((l) => ({ id: l, label: names[l] }))} />
+        </Row>
+        <Row label={t.settings.preferences.leadsView}><Segmented label={t.settings.preferences.leadsView} value={s.leadsView} onChange={(v) => set({ leadsView: v })} items={[{ id: "table", label: t.common.table, icon: "list" }, { id: "board", label: t.common.board, icon: "board" }]} /></Row>
+        <Row label={t.settings.preferences.propertiesView}><Segmented label={t.settings.preferences.propertiesView} value={s.propertiesView} onChange={(v) => set({ propertiesView: v })} items={[{ id: "grid", label: t.common.grid, icon: "grid" }, { id: "table", label: t.common.table, icon: "list" }]} /></Row>
+        <Row label={t.settings.preferences.compact} help={t.settings.preferences.compactHelp}><Toggle on={s.compact} onChange={(v) => set({ compact: v })} label={t.settings.preferences.compact} /></Row>
+        <Row label={t.settings.preferences.reduceMotion} help={t.settings.preferences.reduceMotionHelp}><Toggle on={s.reduceMotion} onChange={(v) => set({ reduceMotion: v })} label={t.settings.preferences.reduceMotion} /></Row>
+      </div>
+    </Section>
+  );
+}
+
+function Deals() {
+  const desk = useDesk();
+  const { t } = useI18n();
+  const s = desk.raw.settings;
+  const [v, setV] = useState({ usdRate: String(s.usdRate), sale: String(s.saleCommissionPct), rent: String(s.rentCommissionPct) });
+  const [err, setErr] = useState<Record<string, string | undefined>>({});
+  const n = (x: string) => Number(x.replace(",", "."));
+  const dirty = n(v.usdRate) !== s.usdRate || n(v.sale) !== s.saleCommissionPct || n(v.rent) !== s.rentCommissionPct;
+  const save = () => {
+    const bad = (x: string, max: number) => (!x.trim() ? t.validation.required : Number.isFinite(n(x)) && n(x) > 0 && n(x) <= max ? undefined : t.validation.positive);
+    const e = { usdRate: bad(v.usdRate, 10000), sale: bad(v.sale, 100), rent: bad(v.rent, 200) };
+    setErr(e);
+    if (Object.values(e).some(Boolean)) return;
+    desk.updateSettings({ usdRate: n(v.usdRate), saleCommissionPct: n(v.sale), rentCommissionPct: n(v.rent) });
+    desk.toast(t.settings.deals.saved);
+  };
+  return (
+    <Section id="deals">
+      <form className="grid gap-3.5 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
+        <Field label={t.settings.deals.usdRate} hint={t.settings.deals.usdRateHelp} error={err.usdRate} htmlFor="st-rate"><Input id="st-rate" inputMode="decimal" value={v.usdRate} onChange={(e) => setV({ ...v, usdRate: e.target.value })} aria-invalid={!!err.usdRate} /></Field>
+        <Field label={t.settings.deals.sale} error={err.sale} htmlFor="st-sale"><Input id="st-sale" inputMode="decimal" value={v.sale} onChange={(e) => setV({ ...v, sale: e.target.value })} aria-invalid={!!err.sale} /></Field>
+        <Field label={t.settings.deals.rent} error={err.rent} htmlFor="st-rent"><Input id="st-rent" inputMode="decimal" value={v.rent} onChange={(e) => setV({ ...v, rent: e.target.value })} aria-invalid={!!err.rent} /></Field>
+        <div className="flex justify-end sm:col-span-3"><Button type="submit" variant="primary" disabled={!dirty}>{t.common.saveChanges}</Button></div>
+      </form>
+    </Section>
+  );
+}
+
+function Integrations() {
+  const { t } = useI18n();
+  const items = Object.entries(t.settings.integrations.items) as [string, string][];
+  return (
+    <Section id="integrations">
+      <p className="mb-3 text-sm text-ink-2">{t.settings.integrations.intro}</p>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {items.map(([k, label]) => {
+          const [name, desc] = label.split(" — ");
           return (
-            <div key={p.id} className="rounded-md border border-line p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-md font-semibold">{p.name}</div>
-                  <div className="mt-0.5 flex items-center gap-1 text-sm text-muted"><Icon name="pin" size={13} />{p.location}</div>
-                </div>
-                <Badge tone="ok">{t.settings.projects.selling}</Badge>
-              </div>
-              <p className="mt-2 text-sm text-ink-2">{p.description}</p>
-              <dl className="mt-3 space-y-2 text-sm">
-                <div className="flex justify-between gap-3"><dt className="text-muted">{t.settings.projects.team}</dt><dd className="flex -space-x-1.5">{team.map((e) => <Avatar key={e.id} id={e.id} size={24} className="ring-2 ring-surface" />)}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-muted">{t.settings.projects.sources}</dt><dd className="text-right">Meta Lead Ads, website form, quick-add</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-muted">Inquiries, 60 days</dt><dd className="tnum">{count}</dd></div>
-              </dl>
-            </div>
+            <li key={k} className="flex items-start gap-3 rounded-lg border border-line px-3 py-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-md bg-subtle text-faint"><Icon name="link" size={15} /></span>
+              <div className="min-w-0 flex-1"><div className="text-sm font-medium">{name}</div>{desc && <div className="text-xs text-muted">{desc}</div>}</div>
+              <Badge tone="neutral" title={t.settings.integrations.unavailable}>{t.settings.integrations.notConnected}</Badge>
+            </li>
           );
         })}
+      </ul>
+    </Section>
+  );
+}
+
+function DemoData() {
+  const desk = useDesk();
+  const { t } = useI18n();
+  const [confirm, setConfirm] = useState(false);
+  const kb = useMemo(() => { try { return Math.round(JSON.stringify(desk.raw).length / 1024); } catch { return 0; } }, [desk.raw]);
+  return (
+    <Section id="data">
+      <div className="space-y-5">
+        <div>
+          <h3 className="text-sm font-medium">{t.settings.data.storage}</h3>
+          <p className="mt-1 text-sm text-muted">{t.settings.data.storageText(kb)}</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3">
+          <div className="min-w-0 flex-1 basis-64"><h3 className="text-sm font-medium">{t.settings.data.reset}</h3><p className="mt-0.5 text-xs text-muted">{t.settings.data.resetText}</p></div>
+          <Button variant="danger" icon="refresh" onClick={() => setConfirm(true)}>{t.settings.data.reset}</Button>
+        </div>
+        <div>
+          <h3 className="text-sm font-medium">{t.settings.data.preview}</h3>
+          <p className="mb-2 mt-0.5 text-xs text-muted">{t.settings.data.previewText}</p>
+          <Segmented<Preview> label={t.settings.data.preview} value={desk.preview} onChange={desk.setPreview} items={(["data", "empty", "loading", "error"] as const).map((p) => ({ id: p, label: t.settings.data.previewStates[p] }))} />
+        </div>
       </div>
-    </Panel>
+      <Confirm open={confirm} onClose={() => setConfirm(false)} title={t.settings.data.resetTitle} text={t.settings.data.resetConfirm} confirmLabel={t.settings.data.reset} onConfirm={() => { desk.resetDemo(); desk.toast(t.settings.data.resetDone); }} />
+    </Section>
+  );
+}
+
+function About() {
+  const { db } = useDesk();
+  const { t, f } = useI18n();
+  return (
+    <Section id="about">
+      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+        <div><dt className="text-xs text-muted">{t.app.brand} {t.app.product}</dt><dd className="mt-0.5 font-medium">{t.settings.about.version} 0.2.0</dd></div>
+        <div><dt className="text-xs text-muted">{t.settings.about.storage}</dt><dd className="mt-0.5 font-medium">v{STORAGE_VERSION}</dd></div>
+        <div><dt className="text-xs text-muted">{t.settings.about.seeded}</dt><dd className="mt-0.5 font-medium">{f.dayLong(db.seededAt)}, {f.time(db.seededAt)}</dd></div>
+        <div><dt className="text-xs text-muted">{t.settings.about.build}</dt><dd className="mt-0.5 text-ink-2">{t.settings.about.buildText}</dd></div>
+      </dl>
+      <p className="mt-4 rounded-lg bg-accent-soft px-3 py-2 text-xs text-accent-ink">{t.app.demoLong}</p>
+    </Section>
   );
 }

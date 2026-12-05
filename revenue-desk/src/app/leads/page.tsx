@@ -1,14 +1,10 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CardSkeleton } from "@/components/ui";
 import { LeadsView } from "@/components/views/leads";
 
-export const metadata: Metadata = { title: "Leads" };
-
-// LeadsView reads its filters from the URL (useSearchParams), so it sits inside a Suspense boundary.
+// The view reads URL search params (filters, tabs), which needs a Suspense boundary.
 export default function Page() {
   return (
-    <Suspense fallback={<CardSkeleton rows={8} />}>
+    <Suspense>
       <LeadsView />
     </Suspense>
   );

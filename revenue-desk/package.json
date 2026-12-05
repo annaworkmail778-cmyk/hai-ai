@@ -1,8 +1,8 @@
 {
   "name": "riseup-revenue-desk-prototype",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "RISEUP Revenue Desk: frontend-only UI/UX prototype (fictional developer, demo data only, no backend)",
+  "description": "RISEUP Revenue Desk: frontend-only real estate agency prototype (fictional agency, demo data only, no backend)",
   "scripts": {
     "dev": "next dev -p 3200",
     "build": "next build",

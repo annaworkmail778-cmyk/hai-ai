@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
+  // The former Response, Advertising and Reports pages are now tabs of Analytics.
+  async redirects() {
+    return [
+      { source: "/response", destination: "/analytics?tab=response", permanent: false },
+      { source: "/advertising", destination: "/analytics?tab=marketing", permanent: false },
+      { source: "/reports", destination: "/analytics", permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers }];
   },
