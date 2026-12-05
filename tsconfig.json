@@ -42,6 +42,7 @@
     "node_modules",
     "reels",
     "business-os",
-    "revenue-desk"
+    "revenue-desk",
+    "docs"
   ]
 }
