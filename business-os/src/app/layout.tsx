@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DemoProvider } from "@/lib/client/demo-store";
+import { VerticalProvider } from "@/components/shared/vertical-provider";
 // Fonts are self-hosted (public/fonts + fonts.css) instead of next/font/google: Google can answer some
 // networks with /l/font?kit=… URLs that Turbopack's font loader cannot resolve, which broke `next build`.
 import "./fonts.css";
@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="hy">
       <body>
-        <DemoProvider>{children}</DemoProvider>
+        <VerticalProvider>{children}</VerticalProvider>
       </body>
     </html>
   );
