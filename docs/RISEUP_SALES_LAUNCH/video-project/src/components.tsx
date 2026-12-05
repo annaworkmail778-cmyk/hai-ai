@@ -41,6 +41,13 @@ export type Clip = {
   label?: string;
   overlay?: "logo" | "closing" | "hook" | "cta-reel";
   overlayTimes?: number[];
+  /** hook overlay: on-screen lines, words drawn in the accent colour, words of line 1 shown from frame 0 */
+  lines?: string[];
+  hot?: string[];
+  lead?: number;
+  size?: number;
+  /** cta-reel overlay: headline; the part after "՝" is drawn in the accent colour */
+  tagline?: string;
 };
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -255,19 +262,20 @@ export const ClosingCard: React.FC<{ times?: number[] }> = ({ times = [2.4, 7.1]
 };
 
 const HOOK = ["Եթե ձեր լավագույն գործակալը վաղը հեռանա…", "նրա հեռախոսի մեջ քանի՞ հաճախորդ կմնա։"];
+const HOOK_HOT = ["հեռանա", "քանի"];
 
-/** Reel hook: on screen from frame 1, words follow the voice. */
-export const HookText: React.FC<{ times?: number[] }> = ({ times = [0.1, 2.9, 3.35, 5.85] }) => {
+/** Hook: on screen from frame 1, words follow the voice. `times` holds a [start, end] pair per line. */
+export const HookText: React.FC<{ times?: number[]; lines?: string[]; hot?: string[]; lead?: number; size?: number }> = ({ times = [0.1, 2.9, 3.35, 5.85], lines = HOOK, hot: hotWords = HOOK_HOT, lead = 2, size = 78 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const parts = HOOK.map((line, li) => {
+  const parts = lines.map((line, li) => {
     const words = line.split(" ");
     const [a, b] = [times[li * 2], times[li * 2 + 1]];
     return words.map((w, wi) => {
-      const at = li === 0 && wi < 2 ? -1 : a + ((b - a) * wi) / words.length;
+      const at = li === 0 && wi < lead ? -1 : a + ((b - a) * wi) / words.length;
       const o = interpolate(t, [at, at + 0.18], [0.18, 1], clamp);
-      const hot = w.startsWith("հեռանա") || w.startsWith("քանի");
+      const hot = hotWords.some((h) => w.startsWith(h));
       return (
         <span key={`${li}-${wi}`} style={{ opacity: o, color: hot ? ACCENT : "#fff" }}>
           {w}{" "}
@@ -277,15 +285,16 @@ export const HookText: React.FC<{ times?: number[] }> = ({ times = [0.1, 2.9, 3.
   });
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: "0 80px", fontFamily: FONT }}>
-      <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1.2, textAlign: "center", textShadow: "0 6px 40px rgba(0,0,0,.6)", letterSpacing: "-.005em" }}>
-        <div>{parts[0]}</div>
-        <div style={{ marginTop: 26 }}>{parts[1]}</div>
+      <div style={{ fontSize: size, fontWeight: 800, lineHeight: 1.2, textAlign: "center", textShadow: "0 6px 40px rgba(0,0,0,.6)", letterSpacing: "-.005em" }}>
+        {parts.map((p, i) => (
+          <div key={i} style={{ marginTop: i ? 26 : 0, whiteSpace: size !== 78 ? "nowrap" : undefined }}>{p}</div>
+        ))}
       </div>
     </AbsoluteFill>
   );
 };
 
-export const ReelCta: React.FC<{ times?: number[] }> = ({ times = [2.1, 6.0] }) => {
+export const ReelCta: React.FC<{ times?: number[]; tagline?: string }> = ({ times = [2.1, 6.0], tagline }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const [tagAt, ctaAt] = times.map((t) => t * fps);
@@ -296,7 +305,15 @@ export const ReelCta: React.FC<{ times?: number[] }> = ({ times = [2.1, 6.0] }) 
         <Lockup scale={0.72} p={interpolate(frame, [2, 24], [0, 1], { ...clamp, easing: ease })} text={interpolate(frame, [14, 30], [0, 1], clamp)} />
       </div>
       <div style={{ ...appear(frame, tagAt, 16), color: "#fff", fontSize: 66, fontWeight: 800, lineHeight: 1.2, marginTop: 90 }}>
-        Ձեր հաճախորդները, գույքերն ու գործարքները՝ <span style={{ color: ACCENT }}>մեկ համակարգում</span>
+        {tagline ? (
+          <>
+            {tagline.split("՝")[0]}՝ <span style={{ color: ACCENT }}>{tagline.split("՝")[1]}</span>
+          </>
+        ) : (
+          <>
+            Ձեր հաճախորդները, գույքերն ու գործարքները՝ <span style={{ color: ACCENT }}>մեկ համակարգում</span>
+          </>
+        )}
       </div>
       <div style={{ ...appear(frame, ctaAt, 14), marginTop: 80, background: ACCENT, color: "#fff", fontWeight: 800, fontSize: 52, padding: "28px 56px", borderRadius: 24, boxShadow: "0 18px 50px rgba(255,92,22,.35)" }}>
         Գրեք մեզ «ԴԵՄՈ»
@@ -405,3 +422,63 @@ export const ReelCover: React.FC = () => (
     </AbsoluteFill>
   </AbsoluteFill>
 );
+
+/**
+ * Ad countdown: a ring at the top that holds at 10, counts down from `start` to `end`,
+ * then moves to the centre as a large "0" until `until`. Times are absolute seconds.
+ */
+export const Countdown: React.FC<{ start: number; end: number; until: number }> = ({ start, end, until }) => {
+  const frame = useCurrentFrame();
+  const { fps, width } = useVideoConfig();
+  const t = frame / fps;
+  if (t >= until) return null;
+  const total = end - start;
+  const remaining = Math.max(0, Math.min(total, end - t));
+  const n = Math.ceil(remaining - 1e-6);
+  const p = remaining / total;
+  const zoom = interpolate(t, [end, end + 0.25], [0, 1], { ...clamp, easing: ease });
+  const r = 84;
+  const c = 2 * Math.PI * r;
+  const cy = interpolate(zoom, [0, 1], [380, 900]);
+  const scale = interpolate(zoom, [0, 1], [1, 2.3]);
+  const hot = n <= 3;
+  const tick = t >= start && t < end ? 1 + 0.06 * Math.max(0, 1 - ((t - start) % 1) / 0.2) : 1;
+  const out = interpolate(t, [until - 0.15, until], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ fontFamily: FONT, opacity: out }}>
+      <AbsoluteFill style={{ background: INK, opacity: zoom }} />
+      <div style={{ position: "absolute", left: width / 2 - 110, top: cy - 110, width: 220, height: 220, transform: `scale(${scale * tick})` }}>
+        <svg width={220} height={220} style={{ position: "absolute", inset: 0 }}>
+          <circle cx={110} cy={110} r={r} fill="rgba(13,14,16,.72)" stroke="rgba(255,255,255,.18)" strokeWidth={10} />
+          <circle cx={110} cy={110} r={r} fill="none" stroke={ACCENT} strokeWidth={10} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform="rotate(-90 110 110)" />
+        </svg>
+        <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: hot ? ACCENT : "#fff", fontSize: 92, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{n}</div>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 506, textAlign: "center", color: "rgba(255,255,255,.75)", fontSize: 30, fontWeight: 600, letterSpacing: ".14em", opacity: 1 - zoom }}>ՎԱՅՐԿՅԱՆ</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1210, textAlign: "center", color: "#fff", fontSize: 64, fontWeight: 800, ...appear(frame, Math.round((end + 0.15) * fps), 10) }}>Ժամանակն ավարտվեց</div>
+    </AbsoluteFill>
+  );
+};
+
+/** Ad questions: numbered cards that appear with the voice; the current one is lit, the earlier ones dim. Times are relative to the scene. */
+export const Questions: React.FC<{ items: string[]; at: number[]; until: number }> = ({ items, at, until }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const out = interpolate(t, [until - 0.2, until], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ fontFamily: FONT, alignItems: "center", paddingTop: 640, opacity: out }}>
+      {items.map((q, i) => {
+        const shown = t >= at[i];
+        const current = shown && (i === items.length - 1 || t < at[i + 1]);
+        const a = appear(frame, Math.round(at[i] * fps), 12, 30);
+        return (
+          <div key={i} style={{ ...a, opacity: shown ? (a.opacity as number) * (current ? 1 : 0.5) : 0, width: 920, marginBottom: 34, display: "flex", alignItems: "center", gap: 30, background: current ? "rgba(13,14,16,.86)" : "rgba(13,14,16,.6)", borderRadius: 26, padding: "30px 36px", boxShadow: current ? "0 20px 60px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,92,22,.55)" : "none" }}>
+            <div style={{ flex: "none", width: 84, height: 84, borderRadius: 42, background: current ? ACCENT : "rgba(255,255,255,.14)", color: "#fff", display: "grid", placeItems: "center", fontSize: 46, fontWeight: 800 }}>{i + 1}</div>
+            <div style={{ color: "#fff", fontSize: 54, fontWeight: 750, lineHeight: 1.18 }}>{q}</div>
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

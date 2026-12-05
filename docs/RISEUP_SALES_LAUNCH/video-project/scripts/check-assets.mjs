@@ -17,7 +17,8 @@ const timeline = JSON.parse(readFileSync(join(root, "src/timeline.json"), "utf8"
 
 const args = process.argv.slice(2);
 const strict = args.includes("--strict");
-const only = args.find((a) => a === "demo" || a === "reel");
+const VIDEOS = Object.keys(timeline).filter((k) => timeline[k]?.scenes);
+const only = args.find((a) => VIDEOS.includes(a));
 
 const has = (p) => existsSync(join(assetsDir, p));
 const duration = (p) => {
@@ -45,7 +46,7 @@ const durations = {};
 const problems = [];
 const warnings = [];
 
-for (const name of ["demo", "reel"]) {
+for (const name of VIDEOS) {
   const video = timeline[name];
   const required = !only || only === name;
   console.log(`\n== ${name.toUpperCase()} (${video.width}×${video.height}) ==`);
@@ -85,19 +86,18 @@ for (const name of ["demo", "reel"]) {
   }
 }
 
-for (const fx of [...(timeline.demo.fx ?? []), ...(timeline.reel.fx ?? [])]) if (has(fx.src)) files.add(fx.src);
+for (const fx of VIDEOS.flatMap((v) => timeline[v].fx ?? [])) if (has(fx.src)) files.add(fx.src);
 for (const p of ["logos/riseup-r-on-dark.png", "logos/riseup-r-on-light.png", timeline.music.src]) {
   if (has(p)) files.add(p);
   else if (p === timeline.music.src) warnings.push(`no music bed at ${p} (video will have voice only)`);
 }
 
-const subtitles = { demo: buildCues(timeline.demo), reel: buildCues(timeline.reel) };
-writeSrt(timeline.demo.subtitles, subtitles.demo);
-writeSrt(timeline.reel.subtitles, subtitles.reel);
+const subtitles = Object.fromEntries(VIDEOS.map((v) => [v, buildCues(timeline[v])]));
+for (const v of VIDEOS) writeSrt(timeline[v].subtitles, subtitles[v]);
 mkdirSync(join(root, "src/generated"), { recursive: true });
 writeFileSync(join(root, "src/generated/assets.json"), JSON.stringify({ files: [...files].sort(), durations, subtitles }, null, 2));
 
-console.log(`\nSubtitles: demo ${subtitles.demo.length} cues, reel ${subtitles.reel.length} cues (written to ../${timeline.demo.subtitles} and ../${timeline.reel.subtitles}).`);
+console.log(`\nSubtitles: ${VIDEOS.map((v) => `${v} ${subtitles[v].length} cues → ../${timeline[v].subtitles}`).join(", ")}.`);
 if (warnings.length) console.log(`\nWarnings:\n  - ${warnings.join("\n  - ")}`);
 if (problems.length) {
   console.log(`\nMissing (${problems.length}). Missing items render as a red "MISSING" slate, never as placeholder footage:\n  - ${problems.join("\n  - ")}`);

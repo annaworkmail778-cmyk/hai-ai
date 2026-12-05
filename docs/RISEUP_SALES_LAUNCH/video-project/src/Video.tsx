@@ -2,9 +2,9 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import assets from "./generated/assets.json";
 import timeline from "./timeline.json";
-import { Clip, ClipView, ClosingCard, Cue, Fx, HonestyTag, HookText, INK, LogoReveal, ReelCta, SceneTitle, Statement, Subtitles, hasAsset } from "./components";
+import { Clip, ClipView, ClosingCard, Countdown, Cue, Fx, Questions, HonestyTag, HookText, INK, LogoReveal, ReelCta, SceneTitle, Statement, Subtitles, hasAsset } from "./components";
 
-export type VideoName = "demo" | "reel";
+export type VideoName = "demo" | "reel" | "adA";
 export type VideoProps = { video: VideoName; subtitles: boolean };
 
 type Scene = {
@@ -16,8 +16,9 @@ type Scene = {
   clips: Clip[];
   title?: { text: string; at: number; dur: number };
   statement?: { text: string; at: number; dur: number };
+  questions?: { items: string[]; at: number[]; until: number };
 };
-type Config = { width: number; height: number; honestyTag: string; fx?: { src: string; at: number; dur: number; startFrom?: number; rate?: number; opacity?: number }[]; scenes: Scene[] };
+type Config = { width: number; height: number; honestyTag: string; fx?: { src: string; at: number; dur: number; startFrom?: number; rate?: number; opacity?: number }[]; scenes: Scene[]; countdown?: { start: number; end: number; until: number } };
 
 const config = (name: VideoName) => timeline[name] as unknown as Config;
 
@@ -43,14 +44,15 @@ const hiddenRanges = (name: VideoName): [number, number][] => [
   ...flatClips(name)
     .filter(({ clip }) => clip.overlay && TEXT_OVERLAYS.has(clip.overlay))
     .map(({ clip, start }) => [start, start + clip.dur] as [number, number]),
+  ...config(name).scenes.filter((s) => s.questions).map((s) => [s.start + s.questions!.at[0], s.start + s.questions!.until] as [number, number]),
   ...config(name).scenes.filter((s) => s.statement).map((s) => [s.start + s.statement!.at, s.start + s.statement!.at + s.statement!.dur] as [number, number]),
 ];
 
 const Overlay: React.FC<{ clip: Clip }> = ({ clip }) => {
   if (clip.overlay === "logo") return <LogoReveal />;
   if (clip.overlay === "closing") return <ClosingCard times={clip.overlayTimes} />;
-  if (clip.overlay === "hook") return <HookText times={clip.overlayTimes} />;
-  if (clip.overlay === "cta-reel") return <ReelCta times={clip.overlayTimes} />;
+  if (clip.overlay === "hook") return <HookText times={clip.overlayTimes} lines={clip.lines} hot={clip.hot} lead={clip.lead} size={clip.size} />;
+  if (clip.overlay === "cta-reel") return <ReelCta times={clip.overlayTimes} tagline={clip.tagline} />;
   return null;
 };
 
@@ -64,7 +66,7 @@ const FadeOut: React.FC<{ seconds: number }> = ({ seconds }) => {
 export const Video: React.FC<VideoProps> = ({ video, subtitles }) => {
   const { fps, durationInFrames } = useVideoConfig();
   const cfg = config(video);
-  const vertical = video === "reel";
+  const vertical = video !== "demo";
   const f = (s: number) => Math.round(s * fps);
   const xf = f(timeline.crossfade);
   const clips = flatClips(video);
@@ -103,6 +105,11 @@ export const Video: React.FC<VideoProps> = ({ video, subtitles }) => {
               <SceneTitle text={scene.title.text} vertical={vertical} />
             </Sequence>
           ) : null}
+          {scene.questions ? (
+            <Sequence from={0} durationInFrames={f(scene.questions.until)} name="questions">
+              <Questions {...scene.questions} />
+            </Sequence>
+          ) : null}
           {scene.statement ? (
             <Sequence from={f(scene.statement.at)} durationInFrames={f(scene.statement.dur)} name="statement">
               <Statement text={scene.statement.text} />
@@ -115,6 +122,7 @@ export const Video: React.FC<VideoProps> = ({ video, subtitles }) => {
           ) : null}
         </Sequence>
       ))}
+      {cfg.countdown ? <Countdown {...cfg.countdown} /> : null}
       {subtitles ? <Subtitles cues={cues} vertical={vertical} hidden={hiddenRanges(video)} /> : null}
       {hasAsset(music.src) ? (
         <Audio

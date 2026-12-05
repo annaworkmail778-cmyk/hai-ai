@@ -1,177 +1,829 @@
 {
-  "_comment": "Seconds everywhere. Paths are relative to ../video-assets (the Remotion public dir). Scene timings follow the real voiceover lengths. Cue times are relative to the start of that scene's voiceover; `npm run check` also writes them to ../demo-video-hy.srt and ../reel-hy.srt.",
-  "fps": 30,
-  "crossfade": 0.4,
-  "contact": { "phone": "", "email": "", "site": "" },
-  "music": { "src": "music/bed.mp3", "volume": 0.16, "fadeOut": 2.5 },
-  "demo": {
-    "width": 1920,
-    "height": 1080,
-    "subtitles": "demo-video-hy.srt",
-    "honestyTag": "Իրական ինտերֆեյս · դեմո տվյալներ",
-    "fx": [
-      { "src": "ai-generated/transitions/T01-light-sweep-9x16.mp4", "at": 11.3, "dur": 1.9, "startFrom": 0.6, "rate": 1.4, "opacity": 0.75 }
+ "_comment": "Seconds everywhere. Paths are relative to ../video-assets (the Remotion public dir). Scene timings follow the real voiceover lengths. Cue times are relative to the start of that scene's voiceover; `npm run check` also writes them to ../demo-video-hy.srt and ../reel-hy.srt.",
+ "fps": 30,
+ "crossfade": 0.4,
+ "contact": {
+  "phone": "",
+  "email": "",
+  "site": ""
+ },
+ "music": {
+  "src": "music/bed.mp3",
+  "volume": 0.16,
+  "fadeOut": 2.5
+ },
+ "demo": {
+  "width": 1920,
+  "height": 1080,
+  "subtitles": "demo-video-hy.srt",
+  "honestyTag": "Իրական ինտերֆեյս · դեմո տվյալներ",
+  "fx": [
+   {
+    "src": "ai-generated/transitions/T01-light-sweep-9x16.mp4",
+    "at": 11.3,
+    "dur": 1.9,
+    "startFrom": 0.6,
+    "rate": 1.4,
+    "opacity": 0.75
+   }
+  ],
+  "scenes": [
+   {
+    "id": "S1-problem",
+    "start": 0,
+    "dur": 12,
+    "vo": {
+     "src": "voiceover/demo/D01.mp3",
+     "at": 0.4
+    },
+    "cues": [
+     [
+      0,
+      3.0,
+      "Հաճախորդի զանգը՝ մի գործակալի հեռախոսում։"
+     ],
+     [
+      3.4,
+      5.4,
+      "Նամակները՝ ուրիշի չատում։"
+     ],
+     [
+      5.8,
+      7.75,
+      "Գույքերի ցանկը՝ Excel-ում։"
+     ],
+     [
+      8.15,
+      10.95,
+      "Իսկ ամբողջական պատկերը՝ ոչ մի տեղ։"
+     ]
     ],
-    "scenes": [
-      {
-        "id": "S1-problem", "start": 0, "dur": 12,
-        "vo": { "src": "voiceover/demo/D01.mp3", "at": 0.4 },
-        "cues": [
-          [0, 3.0, "Հաճախորդի զանգը՝ մի գործակալի հեռախոսում։"],
-          [3.4, 5.4, "Նամակները՝ ուրիշի չատում։"],
-          [5.8, 7.75, "Գույքերի ցանկը՝ Excel-ում։"],
-          [8.15, 10.95, "Իսկ ամբողջական պատկերը՝ ոչ մի տեղ։"]
-        ],
-        "clips": [
-          { "src": "ai-generated/demo-16x9/D-S01a-phone-chaos.mp4", "dur": 4.4, "kind": "ai" },
-          { "src": "ai-generated/demo-16x9/D-S01b-agent-overload.mp4", "dur": 3.8, "kind": "ai", "rate": 0.95, "cut": true },
-          { "src": "ai-generated/demo-16x9/D-S01c-empty-desk.mp4", "dur": 3.8, "kind": "ai", "rate": 0.95, "cut": true }
-        ],
-        "statement": { "text": "Իսկ ամբողջական պատկերը՝ ոչ մի տեղ", "at": 8.5, "dur": 3.3 }
-      },
-      {
-        "id": "S2-intro", "start": 12, "dur": 7.6,
-        "vo": { "src": "voiceover/demo/D02.mp3", "at": 0.5 },
-        "cues": [[0, 5.1, "RISEUP Revenue Desk-ը ձեր գործակալության\nաշխատանքը հավաքում է մեկ համակարգում։"]],
-        "clips": [
-          { "src": "ai-generated/demo-16x9/D-S02-brand-backdrop.mp4", "dur": 3.6, "kind": "ai", "dim": 0.45, "overlay": "logo" },
-          { "src": "screen-recordings/demo/D-UI-full.mp4", "startFrom": 0.3, "dur": 4.0, "kind": "ui", "fallback": "references/ui-stills/01-dashboard.png" }
-        ]
-      },
-      {
-        "id": "S3-clients", "start": 19.6, "dur": 12,
-        "vo": { "src": "voiceover/demo/D03.mp3", "at": 0.4 },
-        "cues": [
-          [0, 5.24, "Յուրաքանչյուր հաճախորդ՝ իր պահանջներով,\nկոնտակտներով և ամբողջ պատմությամբ։"],
-          [5.6, 10.16, "Միշտ երևում է, թե որ փուլում է գործարքը,\nև որ գործակալն է պատասխանատու։"]
-        ],
-        "clips": [
-          { "src": "ai-generated/demo-16x9/D-S03-agent-calm.mp4", "dur": 2.2, "kind": "ai" },
-          { "src": "screen-recordings/demo/D-UI-full.mp4", "startFrom": 19.8, "dur": 9.8, "kind": "ui", "fallback": "references/ui-stills/03-client-profile.png" }
-        ],
-        "title": { "text": "Հաճախորդներ", "at": 2.5, "dur": 2.8 }
-      },
-      {
-        "id": "S4-matching", "start": 31.6, "dur": 12,
-        "vo": { "src": "voiceover/demo/D04.mp3", "at": 0.4 },
-        "cues": [
-          [0, 3.56, "Համակարգը հաճախորդի պահանջները\nհամեմատում է ձեր գույքերի հետ՝"],
-          [3.8, 7.3, "բյուջե, տարածք, տեսակ, սենյակներ, մակերես,"],
-          [7.6, 10.56, "և ցույց է տալիս, թե ինչու\nէ գույքը համապատասխանում։"]
-        ],
-        "clips": [
-          { "src": "screen-recordings/demo/D-UI-full.mp4", "startFrom": 29.6, "dur": 6.6, "kind": "ui", "fallback": "references/ui-stills/03-client-profile.png" },
-          { "src": "ai-generated/demo-16x9/D-S04-apartment.mp4", "dur": 2.2, "kind": "ai" },
-          { "src": "screen-recordings/demo/D-UI-full.mp4", "startFrom": 36.2, "dur": 3.2, "kind": "ui", "fallback": "references/ui-stills/05-property.png" }
-        ],
-        "title": { "text": "Համընկնում", "at": 0.3, "dur": 2.6 }
-      },
-      {
-        "id": "S5-viewings", "start": 43.6, "dur": 12.6,
-        "vo": { "src": "voiceover/demo/D05.mp3", "at": 0.4 },
-        "cues": [
-          [0, 2.07, "Դիտումները՝ մեկ օրացույցում։"],
-          [2.45, 6.0, "Դիտումից հետո արդյունքը գրանցվում է\nմի քանի վայրկյանում,"],
-          [6.0, 9.54, "և հաջորդ քայլը անմիջապես հայտնվում է\nառաջադրանքների մեջ։"]
-        ],
-        "clips": [
-          { "src": "ai-generated/demo-16x9/D-S05-viewing.mp4", "dur": 1.6, "kind": "ai" },
-          { "src": "screen-recordings/demo/D-UI-full.mp4", "startFrom": 39.6, "dur": 4.2, "rate": 1.57, "kind": "ui", "fallback": "references/ui-stills/06-viewings-calendar.png" },
-          { "src": "screen-recordings/demo/D-UI-full.mp4", "startFrom": 47.6, "dur": 3.8, "rate": 1.74, "kind": "ui", "fallback": "references/ui-stills/06-viewings-calendar.png" },
-          { "src": "screen-recordings/demo/D-UI-full.mp4", "startFrom": 56.3, "dur": 3.0, "kind": "ui", "fallback": "references/ui-stills/07-follow-ups.png" }
-        ],
-        "title": { "text": "Դիտումներ և հաջորդ քայլ", "at": 1.9, "dur": 2.6 }
-      },
-      {
-        "id": "S6-analytics", "start": 56.2, "dur": 12.4,
-        "vo": { "src": "voiceover/demo/D06.mp3", "at": 0.4 },
-        "cues": [
-          [0, 3.6, "Իսկ դուք, որպես ղեկավար,\nտեսնում եք թիմի աշխատանքը,"],
-          [3.6, 7.05, "ակտիվ հաճախորդներին, առաջիկա դիտումները\nև գործարքները։"],
-          [7.33, 10.67, "Ակնկալվող և հաստատված միջնորդավճարը՝\nառանձին։"]
-        ],
-        "clips": [
-          { "src": "ai-generated/demo-16x9/D-S06-owner.mp4", "dur": 2.0, "kind": "ai" },
-          { "src": "screen-recordings/demo/D-UI-full.mp4", "startFrom": 67.6, "dur": 10.4, "kind": "ui", "fallback": "references/ui-stills/09-analytics-deals.png" }
-        ],
-        "title": { "text": "Ղեկավարի պատկերը", "at": 2.3, "dur": 2.6 }
-      },
-      {
-        "id": "S7-closing", "start": 68.6, "dur": 12,
-        "vo": { "src": "voiceover/demo/D07.mp3", "at": 0.5 },
-        "cues": [
-          [0, 1.68, "RISEUP Revenue Desk։"],
-          [1.97, 6.41, "Դարձրեք ձեր գործակալության աշխատանքը\nավելի կազմակերպված և վերահսկելի։"],
-          [6.7, 9.11, "Գրանցվեք անհատական ցուցադրության համար։"]
-        ],
-        "clips": [
-          { "src": "ai-generated/demo-16x9/D-S07-city-dusk.mp4", "dur": 12, "kind": "ai", "rate": 0.48, "dim": 0.6, "overlay": "closing", "overlayTimes": [2.4, 7.1] }
-        ]
-      }
+    "clips": [
+     {
+      "src": "ai-generated/demo-16x9/D-S01a-phone-chaos.mp4",
+      "dur": 4.4,
+      "kind": "ai"
+     },
+     {
+      "src": "ai-generated/demo-16x9/D-S01b-agent-overload.mp4",
+      "dur": 3.8,
+      "kind": "ai",
+      "rate": 0.95,
+      "cut": true
+     },
+     {
+      "src": "ai-generated/demo-16x9/D-S01c-empty-desk.mp4",
+      "dur": 3.8,
+      "kind": "ai",
+      "rate": 0.95,
+      "cut": true
+     }
+    ],
+    "statement": {
+     "text": "Իսկ ամբողջական պատկերը՝ ոչ մի տեղ",
+     "at": 8.5,
+     "dur": 3.3
+    }
+   },
+   {
+    "id": "S2-intro",
+    "start": 12,
+    "dur": 7.6,
+    "vo": {
+     "src": "voiceover/demo/D02.mp3",
+     "at": 0.5
+    },
+    "cues": [
+     [
+      0,
+      5.1,
+      "RISEUP Revenue Desk-ը ձեր գործակալության\nաշխատանքը հավաքում է մեկ համակարգում։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/demo-16x9/D-S02-brand-backdrop.mp4",
+      "dur": 3.6,
+      "kind": "ai",
+      "dim": 0.45,
+      "overlay": "logo"
+     },
+     {
+      "src": "screen-recordings/demo/D-UI-full.mp4",
+      "startFrom": 0.3,
+      "dur": 4.0,
+      "kind": "ui",
+      "fallback": "references/ui-stills/01-dashboard.png"
+     }
     ]
+   },
+   {
+    "id": "S3-clients",
+    "start": 19.6,
+    "dur": 12,
+    "vo": {
+     "src": "voiceover/demo/D03.mp3",
+     "at": 0.4
+    },
+    "cues": [
+     [
+      0,
+      5.24,
+      "Յուրաքանչյուր հաճախորդ՝ իր պահանջներով,\nկոնտակտներով և ամբողջ պատմությամբ։"
+     ],
+     [
+      5.6,
+      10.16,
+      "Միշտ երևում է, թե որ փուլում է գործարքը,\nև որ գործակալն է պատասխանատու։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/demo-16x9/D-S03-agent-calm.mp4",
+      "dur": 2.2,
+      "kind": "ai"
+     },
+     {
+      "src": "screen-recordings/demo/D-UI-full.mp4",
+      "startFrom": 19.8,
+      "dur": 9.8,
+      "kind": "ui",
+      "fallback": "references/ui-stills/03-client-profile.png"
+     }
+    ],
+    "title": {
+     "text": "Հաճախորդներ",
+     "at": 2.5,
+     "dur": 2.8
+    }
+   },
+   {
+    "id": "S4-matching",
+    "start": 31.6,
+    "dur": 12,
+    "vo": {
+     "src": "voiceover/demo/D04.mp3",
+     "at": 0.4
+    },
+    "cues": [
+     [
+      0,
+      3.56,
+      "Համակարգը հաճախորդի պահանջները\nհամեմատում է ձեր գույքերի հետ՝"
+     ],
+     [
+      3.8,
+      7.3,
+      "բյուջե, տարածք, տեսակ, սենյակներ, մակերես,"
+     ],
+     [
+      7.6,
+      10.56,
+      "և ցույց է տալիս, թե ինչու\nէ գույքը համապատասխանում։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "screen-recordings/demo/D-UI-full.mp4",
+      "startFrom": 29.6,
+      "dur": 6.6,
+      "kind": "ui",
+      "fallback": "references/ui-stills/03-client-profile.png"
+     },
+     {
+      "src": "ai-generated/demo-16x9/D-S04-apartment.mp4",
+      "dur": 2.2,
+      "kind": "ai"
+     },
+     {
+      "src": "screen-recordings/demo/D-UI-full.mp4",
+      "startFrom": 36.2,
+      "dur": 3.2,
+      "kind": "ui",
+      "fallback": "references/ui-stills/05-property.png"
+     }
+    ],
+    "title": {
+     "text": "Համընկնում",
+     "at": 0.3,
+     "dur": 2.6
+    }
+   },
+   {
+    "id": "S5-viewings",
+    "start": 43.6,
+    "dur": 12.6,
+    "vo": {
+     "src": "voiceover/demo/D05.mp3",
+     "at": 0.4
+    },
+    "cues": [
+     [
+      0,
+      2.07,
+      "Դիտումները՝ մեկ օրացույցում։"
+     ],
+     [
+      2.45,
+      6.0,
+      "Դիտումից հետո արդյունքը գրանցվում է\nմի քանի վայրկյանում,"
+     ],
+     [
+      6.0,
+      9.54,
+      "և հաջորդ քայլը անմիջապես հայտնվում է\nառաջադրանքների մեջ։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/demo-16x9/D-S05-viewing.mp4",
+      "dur": 1.6,
+      "kind": "ai"
+     },
+     {
+      "src": "screen-recordings/demo/D-UI-full.mp4",
+      "startFrom": 39.6,
+      "dur": 4.2,
+      "rate": 1.57,
+      "kind": "ui",
+      "fallback": "references/ui-stills/06-viewings-calendar.png"
+     },
+     {
+      "src": "screen-recordings/demo/D-UI-full.mp4",
+      "startFrom": 47.6,
+      "dur": 3.8,
+      "rate": 1.74,
+      "kind": "ui",
+      "fallback": "references/ui-stills/06-viewings-calendar.png"
+     },
+     {
+      "src": "screen-recordings/demo/D-UI-full.mp4",
+      "startFrom": 56.3,
+      "dur": 3.0,
+      "kind": "ui",
+      "fallback": "references/ui-stills/07-follow-ups.png"
+     }
+    ],
+    "title": {
+     "text": "Դիտումներ և հաջորդ քայլ",
+     "at": 1.9,
+     "dur": 2.6
+    }
+   },
+   {
+    "id": "S6-analytics",
+    "start": 56.2,
+    "dur": 12.4,
+    "vo": {
+     "src": "voiceover/demo/D06.mp3",
+     "at": 0.4
+    },
+    "cues": [
+     [
+      0,
+      3.6,
+      "Իսկ դուք, որպես ղեկավար,\nտեսնում եք թիմի աշխատանքը,"
+     ],
+     [
+      3.6,
+      7.05,
+      "ակտիվ հաճախորդներին, առաջիկա դիտումները\nև գործարքները։"
+     ],
+     [
+      7.33,
+      10.67,
+      "Ակնկալվող և հաստատված միջնորդավճարը՝\nառանձին։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/demo-16x9/D-S06-owner.mp4",
+      "dur": 2.0,
+      "kind": "ai"
+     },
+     {
+      "src": "screen-recordings/demo/D-UI-full.mp4",
+      "startFrom": 67.6,
+      "dur": 10.4,
+      "kind": "ui",
+      "fallback": "references/ui-stills/09-analytics-deals.png"
+     }
+    ],
+    "title": {
+     "text": "Ղեկավարի պատկերը",
+     "at": 2.3,
+     "dur": 2.6
+    }
+   },
+   {
+    "id": "S7-closing",
+    "start": 68.6,
+    "dur": 12,
+    "vo": {
+     "src": "voiceover/demo/D07.mp3",
+     "at": 0.5
+    },
+    "cues": [
+     [
+      0,
+      1.68,
+      "RISEUP Revenue Desk։"
+     ],
+     [
+      1.97,
+      6.41,
+      "Դարձրեք ձեր գործակալության աշխատանքը\nավելի կազմակերպված և վերահսկելի։"
+     ],
+     [
+      6.7,
+      9.11,
+      "Գրանցվեք անհատական ցուցադրության համար։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/demo-16x9/D-S07-city-dusk.mp4",
+      "dur": 12,
+      "kind": "ai",
+      "rate": 0.48,
+      "dim": 0.6,
+      "overlay": "closing",
+      "overlayTimes": [
+       2.4,
+       7.1
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "reel": {
+  "width": 1080,
+  "height": 1920,
+  "subtitles": "reel-hy.srt",
+  "honestyTag": "Իրական ինտերֆեյս · դեմո տվյալներ",
+  "fx": [
+   {
+    "src": "ai-generated/transitions/T01-light-sweep-9x16.mp4",
+    "at": 13.2,
+    "dur": 1.6,
+    "startFrom": 0.6,
+    "rate": 1.6,
+    "opacity": 0.85
+   },
+   {
+    "src": "ai-generated/transitions/T02-orange-line-9x16.mp4",
+    "at": 23.9,
+    "dur": 1.5,
+    "startFrom": 1.2,
+    "rate": 1.4,
+    "opacity": 0.7
+   }
+  ],
+  "scenes": [
+   {
+    "id": "R1-hook",
+    "start": 0,
+    "dur": 6.3,
+    "vo": {
+     "src": "voiceover/reel/R01.mp3",
+     "at": 0.1
+    },
+    "cues": [
+     [
+      0,
+      2.79,
+      "Եթե ձեր լավագույն գործակալը վաղը հեռանա…"
+     ],
+     [
+      3.26,
+      5.75,
+      "նրա հեռախոսի մեջ քանի՞ հաճախորդ կմնա։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/reel-9x16/R-S01-agent-leaves.mp4",
+      "dur": 6.3,
+      "kind": "ai",
+      "rate": 0.6,
+      "dim": 0.4,
+      "overlay": "hook",
+      "overlayTimes": [
+       0.1,
+       2.89,
+       3.36,
+       5.85
+      ]
+     }
+    ]
+   },
+   {
+    "id": "R2-problem",
+    "start": 6.3,
+    "dur": 7.7,
+    "vo": {
+     "src": "voiceover/reel/R02.mp3",
+     "at": 0.2
+    },
+    "cues": [
+     [
+      0,
+      2.5,
+      "Շատ գործակալություններում\nհաճախորդների պատմությունը"
+     ],
+     [
+      2.5,
+      4.9,
+      "մնում է աշխատակիցների\nհեռախոսներում,"
+     ],
+     [
+      5.1,
+      7.07,
+      "ոչ թե գործակալության\nհամակարգում։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/reel-9x16/R-S02a-phone-hand.mp4",
+      "dur": 3.8,
+      "kind": "ai",
+      "rate": 0.95
+     },
+     {
+      "src": "ai-generated/reel-9x16/R-S02b-papers.mp4",
+      "dur": 3.9,
+      "kind": "ai",
+      "rate": 0.93,
+      "cut": true
+     }
+    ]
+   },
+   {
+    "id": "R3-solution",
+    "start": 14,
+    "dur": 11,
+    "vo": {
+     "src": "voiceover/reel/R03.mp3",
+     "at": 0.3
+    },
+    "cues": [
+     [
+      0,
+      3.3,
+      "RISEUP Revenue Desk-ում հաճախորդները,\nնրանց պատմությունը,"
+     ],
+     [
+      3.3,
+      6.9,
+      "գույքերը, դիտումներն ու գործարքները\nմեկ համակարգում են,"
+     ],
+     [
+      6.9,
+      10.2,
+      "և դուք միշտ տեսնում եք,\nթե ով ինչով է զբաղված։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/reel-9x16/R-S03-owner-laptop.mp4",
+      "dur": 2.0,
+      "kind": "ai"
+     },
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 2.2,
+      "dur": 2.2,
+      "kind": "ui-mobile",
+      "label": "Վահանակ"
+     },
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 14.0,
+      "dur": 2.2,
+      "kind": "ui-mobile",
+      "label": "Հաճախորդներ"
+     },
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 16.6,
+      "dur": 2.2,
+      "kind": "ui-mobile",
+      "label": "Համապատասխան գույքեր"
+     },
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 23.2,
+      "dur": 2.4,
+      "kind": "ui-mobile",
+      "label": "Դիտումներ"
+     }
+    ]
+   },
+   {
+    "id": "R4-cta",
+    "start": 25,
+    "dur": 10,
+    "vo": {
+     "src": "voiceover/reel/R04.mp3",
+     "at": 0.3
+    },
+    "cues": [
+     [
+      0,
+      1.62,
+      "RISEUP Revenue Desk։"
+     ],
+     [
+      1.86,
+      5.46,
+      "Ձեր հաճախորդները, գույքերն ու\nգործարքները՝ մեկ համակարգում։"
+     ],
+     [
+      5.73,
+      8.9,
+      "Գրեք մեզ «ԴԵՄՈ»՝\nանհատական ցուցադրության համար։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/reel-9x16/R-S04-cta-backdrop.mp4",
+      "startFrom": 1.5,
+      "dur": 10,
+      "kind": "ai",
+      "rate": 0.24,
+      "dim": 0.62,
+      "overlay": "cta-reel",
+      "overlayTimes": [
+       2.1,
+       6.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "adA": {
+  "width": 1080,
+  "height": 1920,
+  "subtitles": "ad-a-hy.srt",
+  "honestyTag": "Իրական ինտերֆեյս · դեմո տվյալներ",
+  "countdown": {
+   "start": 4.4,
+   "end": 14.4,
+   "until": 15.4
   },
-  "reel": {
-    "width": 1080,
-    "height": 1920,
-    "subtitles": "reel-hy.srt",
-    "honestyTag": "Իրական ինտերֆեյս · դեմո տվյալներ",
-    "fx": [
-      { "src": "ai-generated/transitions/T01-light-sweep-9x16.mp4", "at": 13.2, "dur": 1.6, "startFrom": 0.6, "rate": 1.6, "opacity": 0.85 },
-      { "src": "ai-generated/transitions/T02-orange-line-9x16.mp4", "at": 23.9, "dur": 1.5, "startFrom": 1.2, "rate": 1.4, "opacity": 0.7 }
+  "fx": [
+   {
+    "src": "ai-generated/transitions/T01-light-sweep-9x16.mp4",
+    "at": 15.2,
+    "dur": 1.4,
+    "startFrom": 0.6,
+    "rate": 1.6,
+    "opacity": 0.85
+   },
+   {
+    "src": "ai-generated/transitions/T02-orange-line-9x16.mp4",
+    "at": 24.4,
+    "dur": 1.4,
+    "startFrom": 1.2,
+    "rate": 1.4,
+    "opacity": 0.7
+   }
+  ],
+  "scenes": [
+   {
+    "id": "A1-hook",
+    "start": 0,
+    "dur": 5.4,
+    "vo": {
+     "src": "voiceover/ad-a/A01.mp3",
+     "at": 0.1
+    },
+    "cues": [
+     [
+      0.14,
+      1.41,
+      "Կարո՞ղ եք հենց հիմա,"
+     ],
+     [
+      1.54,
+      3.29,
+      "առանց որևէ մեկին զանգելու,"
+     ],
+     [
+      3.46,
+      4.95,
+      "պատասխանել երեք հարցի։"
+     ]
     ],
-    "scenes": [
-      {
-        "id": "R1-hook", "start": 0, "dur": 6.3,
-        "vo": { "src": "voiceover/reel/R01.mp3", "at": 0.1 },
-        "cues": [
-          [0, 2.79, "Եթե ձեր լավագույն գործակալը վաղը հեռանա…"],
-          [3.26, 5.75, "նրա հեռախոսի մեջ քանի՞ հաճախորդ կմնա։"]
-        ],
-        "clips": [
-          { "src": "ai-generated/reel-9x16/R-S01-agent-leaves.mp4", "dur": 6.3, "kind": "ai", "rate": 0.6, "dim": 0.4, "overlay": "hook", "overlayTimes": [0.1, 2.89, 3.36, 5.85] }
-        ]
-      },
-      {
-        "id": "R2-problem", "start": 6.3, "dur": 7.7,
-        "vo": { "src": "voiceover/reel/R02.mp3", "at": 0.2 },
-        "cues": [
-          [0, 2.5, "Շատ գործակալություններում\nհաճախորդների պատմությունը"],
-          [2.5, 4.9, "մնում է աշխատակիցների\nհեռախոսներում,"],
-          [5.1, 7.07, "ոչ թե գործակալության\nհամակարգում։"]
-        ],
-        "clips": [
-          { "src": "ai-generated/reel-9x16/R-S02a-phone-hand.mp4", "dur": 3.8, "kind": "ai", "rate": 0.95 },
-          { "src": "ai-generated/reel-9x16/R-S02b-papers.mp4", "dur": 3.9, "kind": "ai", "rate": 0.93, "cut": true }
-        ]
-      },
-      {
-        "id": "R3-solution", "start": 14, "dur": 11,
-        "vo": { "src": "voiceover/reel/R03.mp3", "at": 0.3 },
-        "cues": [
-          [0, 3.3, "RISEUP Revenue Desk-ում հաճախորդները,\nնրանց պատմությունը,"],
-          [3.3, 6.9, "գույքերը, դիտումներն ու գործարքները\nմեկ համակարգում են,"],
-          [6.9, 10.2, "և դուք միշտ տեսնում եք,\nթե ով ինչով է զբաղված։"]
-        ],
-        "clips": [
-          { "src": "ai-generated/reel-9x16/R-S03-owner-laptop.mp4", "dur": 2.0, "kind": "ai" },
-          { "src": "screen-recordings/reel/R-UI-full.mp4", "startFrom": 2.2, "dur": 2.2, "kind": "ui-mobile", "label": "Վահանակ" },
-          { "src": "screen-recordings/reel/R-UI-full.mp4", "startFrom": 14.0, "dur": 2.2, "kind": "ui-mobile", "label": "Հաճախորդներ" },
-          { "src": "screen-recordings/reel/R-UI-full.mp4", "startFrom": 16.6, "dur": 2.2, "kind": "ui-mobile", "label": "Համապատասխան գույքեր" },
-          { "src": "screen-recordings/reel/R-UI-full.mp4", "startFrom": 23.2, "dur": 2.4, "kind": "ui-mobile", "label": "Դիտումներ" }
-        ]
-      },
-      {
-        "id": "R4-cta", "start": 25, "dur": 10,
-        "vo": { "src": "voiceover/reel/R04.mp3", "at": 0.3 },
-        "cues": [
-          [0, 1.62, "RISEUP Revenue Desk։"],
-          [1.86, 5.46, "Ձեր հաճախորդները, գույքերն ու\nգործարքները՝ մեկ համակարգում։"],
-          [5.73, 8.9, "Գրեք մեզ «ԴԵՄՈ»՝\nանհատական ցուցադրության համար։"]
-        ],
-        "clips": [
-          { "src": "ai-generated/reel-9x16/R-S04-cta-backdrop.mp4", "startFrom": 1.5, "dur": 10, "kind": "ai", "rate": 0.24, "dim": 0.62, "overlay": "cta-reel", "overlayTimes": [2.1, 6.0] }
-        ]
-      }
+    "clips": [
+     {
+      "src": "ai-generated/ads/A-S02a-owner-calling.mp4",
+      "dur": 5.4,
+      "kind": "ai",
+      "rate": 0.6,
+      "dim": 0.5,
+      "overlay": "hook",
+      "lines": [
+       "Կարո՞ղ եք հենց հիմա",
+       "առանց զանգելու",
+       "պատասխանել 3 հարցի"
+      ],
+      "hot": [
+       "հիմա",
+       "3"
+      ],
+      "lead": 4,
+      "overlayTimes": [
+       0.24,
+       1.51,
+       1.64,
+       3.39,
+       3.56,
+       5.05
+      ],
+      "size": 76
+     }
     ]
-  }
+   },
+   {
+    "id": "A2-questions",
+    "start": 5.4,
+    "dur": 10,
+    "vo": {
+     "src": "voiceover/ad-a/A02.mp3",
+     "at": 0.1
+    },
+    "cues": [
+     [
+      0.2,
+      2.69,
+      "Քանի՞ դիտում ունի ձեր գործակալությունը այսօր։"
+     ],
+     [
+      3.1,
+      5.09,
+      "Ո՞ր հաճախորդն է սպասում պատասխանի։"
+     ],
+     [
+      5.52,
+      8.39,
+      "Եվ ինչքա՞ն միջնորդավճար է\nսպասվում այս ամիս։"
+     ]
+    ],
+    "questions": {
+     "at": [
+      0.3,
+      3.2,
+      5.62
+     ],
+     "until": 9.0,
+     "items": [
+      "Քանի՞ դիտում ունեք այսօր",
+      "Ո՞ր հաճախորդն է սպասում պատասխանի",
+      "Ինչքա՞ն միջնորդավճար է սպասվում այս ամիս"
+     ]
+    },
+    "clips": [
+     {
+      "src": "ai-generated/ads/A-S02b-agents-searching.mp4",
+      "startFrom": 3.0,
+      "dur": 3.0,
+      "kind": "ai",
+      "rate": 0.85,
+      "dim": 0.55,
+      "cut": true
+     },
+     {
+      "src": "ai-generated/ads/A-S02c-spreadsheet-papers.mp4",
+      "startFrom": 0.3,
+      "dur": 2.6,
+      "kind": "ai",
+      "dim": 0.55
+     },
+     {
+      "src": "ai-generated/ads/A-S02a-owner-calling.mp4",
+      "startFrom": 3.6,
+      "dur": 3.4,
+      "kind": "ai",
+      "rate": 0.6,
+      "dim": 0.55
+     },
+     {
+      "src": "coded/zero",
+      "dur": 1.0,
+      "kind": "ai",
+      "optional": true,
+      "cut": true
+     }
+    ]
+   },
+   {
+    "id": "A3-solution",
+    "start": 15.4,
+    "dur": 9.4,
+    "vo": {
+     "src": "voiceover/ad-a/A03.mp3",
+     "at": 0.15
+    },
+    "cues": [
+     [
+      0.27,
+      3.05,
+      "RISEUP Revenue Desk-ում\nսա մեկ էկրան է։"
+     ],
+     [
+      3.39,
+      6.96,
+      "Հաճախորդները, դիտումները,\nթիմը և միջնորդավճարը՝"
+     ],
+     [
+      7.11,
+      8.7,
+      "միշտ ձեր աչքի առաջ։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 0.0,
+      "dur": 2.0,
+      "kind": "ui-mobile",
+      "rate": 0.9,
+      "label": "Մեկ էկրան",
+      "cut": true
+     },
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 1.9,
+      "dur": 2.2,
+      "kind": "ui-mobile",
+      "rate": 0.6,
+      "label": "Ով է սպասում պատասխանի"
+     },
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 4.1,
+      "dur": 1.8,
+      "kind": "ui-mobile",
+      "rate": 0.5,
+      "label": "Այսօրվա դիտումները"
+     },
+     {
+      "src": "screen-recordings/reel/R-UI-full.mp4",
+      "startFrom": 0.95,
+      "dur": 1.4,
+      "kind": "ui-mobile",
+      "rate": 0.3,
+      "label": "Ակնկալվող միջնորդավճար"
+     },
+     {
+      "src": "ai-generated/ads/A-S04-owner-calm.mp4",
+      "startFrom": 3.1,
+      "dur": 2.0,
+      "kind": "ai",
+      "rate": 0.9
+     }
+    ]
+   },
+   {
+    "id": "A4-cta",
+    "start": 24.8,
+    "dur": 6.2,
+    "vo": {
+     "src": "voiceover/ad-a/A04.mp3",
+     "at": 0.2
+    },
+    "cues": [
+     [
+      0.0,
+      1.8,
+      "RISEUP Revenue Desk։"
+     ],
+     [
+      2.04,
+      5.08,
+      "Գրեք մեզ «ԴԵՄՈ»՝\nանհատական ցուցադրության համար։"
+     ]
+    ],
+    "clips": [
+     {
+      "src": "ai-generated/reel-9x16/R-S04-cta-backdrop.mp4",
+      "startFrom": 1.5,
+      "dur": 6.2,
+      "kind": "ai",
+      "rate": 0.24,
+      "dim": 0.62,
+      "overlay": "cta-reel",
+      "overlayTimes": [
+       1.0,
+       2.3
+      ],
+      "tagline": "Ձեր գործակալությունը՝ մեկ էկրանին"
+     }
+    ]
+   }
+  ]
+ }
 }
