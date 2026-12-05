@@ -8,17 +8,44 @@ import { DAY, HOUR, MIN, addDays, at, nextSlot, shiftBusinessMinutes, startOfWee
 import type { Activity, Agent, ArtKind, Campaign, DB, Lead, LocationId, Property, PropertyType, SpendEntry, Stage, Task, Text, Viewing } from "../types";
 import { STAGES } from "../types";
 
-export const STORAGE_VERSION = 1;
+export const STORAGE_VERSION = 2;
 const L = (hy: string, ru: string, en: string): Text => ({ hy, ru, en });
 
 const AGENTS: Agent[] = [
-  { id: "aram", name: L("Արամ Պետրոսյան", "Арам Петросян", "Aram Petrosyan"), role: "owner", phone: "+374 00 100 100", email: "aram@example.com", active: true, color: 0 },
-  { id: "lilit", name: L("Լիլիթ Հակոբյան", "Лилит Акопян", "Lilit Hakobyan"), role: "manager", phone: "+374 00 100 201", email: "lilit@example.com", active: true, color: 1 },
-  { id: "ani", name: L("Անի Գրիգորյան", "Ани Григорян", "Ani Grigoryan"), role: "agent", phone: "+374 00 100 202", email: "ani@example.com", active: true, color: 2 },
-  { id: "narek", name: L("Նարեկ Սարգսյան", "Нарек Саргсян", "Narek Sargsyan"), role: "agent", phone: "+374 00 100 203", email: "narek@example.com", active: true, color: 3 },
-  { id: "davit", name: L("Դավիթ Ավետիսյան", "Давид Аветисян", "Davit Avetisyan"), role: "agent", phone: "+374 00 100 204", email: "davit@example.com", active: true, color: 4 },
-  { id: "mariam", name: L("Մարիամ Կարապետյան", "Мариам Карапетян", "Mariam Karapetyan"), role: "agent", phone: "+374 00 100 205", email: "mariam@example.com", active: true, color: 5 },
+  { id: "aram", name: L("Արամ Պետրոսյան", "Арам Петросян", "Aram Petrosyan"), role: "owner", phone: "+374 00 100 100", email: "aram@example.com", active: true, color: 0, photo: "/images/team/aram.jpg" },
+  { id: "lilit", name: L("Լիլիթ Հակոբյան", "Лилит Акопян", "Lilit Hakobyan"), role: "manager", phone: "+374 00 100 201", email: "lilit@example.com", active: true, color: 1, photo: "/images/team/lilit.jpg" },
+  { id: "ani", name: L("Անի Գրիգորյան", "Ани Григорян", "Ani Grigoryan"), role: "agent", phone: "+374 00 100 202", email: "ani@example.com", active: true, color: 2, photo: "/images/team/ani.jpg" },
+  { id: "narek", name: L("Նարեկ Սարգսյան", "Нарек Саргсян", "Narek Sargsyan"), role: "agent", phone: "+374 00 100 203", email: "narek@example.com", active: true, color: 3, photo: "/images/team/narek.jpg" },
+  { id: "davit", name: L("Դավիթ Ավետիսյան", "Давид Аветисян", "Davit Avetisyan"), role: "agent", phone: "+374 00 100 204", email: "davit@example.com", active: true, color: 4, photo: "/images/team/davit.jpg" },
+  { id: "mariam", name: L("Մարիամ Կարապետյան", "Мариам Карапетян", "Mariam Karapetyan"), role: "agent", phone: "+374 00 100 205", email: "mariam@example.com", active: true, color: 5, photo: "/images/team/mariam.jpg" },
 ];
+
+/** Bundled DEMO photos (AI-generated, fictional places) in public/images/properties/<id>/<name>.jpg plus a -sm.jpg thumbnail. */
+const PHOTOS: Record<string, string[]> = {
+  "P-101": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-view"],
+  "P-102": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-bath"],
+  "P-103": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-bath"],
+  "P-104": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-bath"],
+  "P-105": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-outside"],
+  "P-106": ["01-facade", "02-interior", "03-interior"],
+  "P-107": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-view"],
+  "P-108": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-bath"],
+  "P-109": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-outside"],
+  "P-110": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-bath"],
+  "P-111": ["01-facade", "02-office", "03-meeting", "04-parking"],
+  "P-112": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-bath"],
+  "P-113": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-bath"],
+  "P-114": ["01-facade", "02-aerial", "03-road"],
+  "P-115": ["01-facade", "02-living", "03-kitchen", "04-bedroom", "05-bath"],
+};
+/** Demo images of a seeded property: its photos, then the illustrated floor plan (no plan photos exist). */
+export function demoImages(id: string, type: PropertyType): Property["images"] {
+  const photos = (PHOTOS[id] ?? []).map((n, j) => ({ id: `${id}-ph${j}`, src: `/images/properties/${id}/${n}.jpg`, thumb: `/images/properties/${id}/${n}-sm.jpg`, demo: true }));
+  if (!photos.length) return ART[type].map((art, j) => ({ id: `${id}-img${j}`, art }));
+  return type === "land" ? photos : [...photos, { id: `${id}-plan`, art: "plan" as const }];
+}
+export const hasDemoPhotos = (id: string) => id in PHOTOS;
+export const DEMO_AGENT_PHOTOS = new Set(["aram", "lilit", "ani", "narek", "davit", "mariam"]);
 
 const ART: Record<PropertyType, ArtKind[]> = {
   apartment: ["facade", "living", "kitchen", "bedroom", "plan"],
@@ -233,7 +260,7 @@ export function createDemoDB(now: number): DB {
       owner: { name: owner[0], phone: owner[1], leadId: owner[2] },
       createdAt,
       updatedAt: createdAt,
-      images: ART[p.type].map((art, j) => ({ id: `${p.id}-img${j}`, art })),
+      images: demoImages(p.id, p.type),
       palette: i % 6,
     };
   });

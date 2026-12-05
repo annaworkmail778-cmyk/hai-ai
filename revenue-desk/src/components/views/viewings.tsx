@@ -66,7 +66,7 @@ export function ViewingsView() {
       {tab === "calendar" ? (
         <WeekCalendar week={week} setWeek={setWeek} viewings={mine} conflicts={conflictIds} onOpen={setFocus} />
       ) : !lists[tab].length ? (
-        <Card><EmptyState icon="calendar" title={t.viewings.empty[tab]} text={t.viewings.emptyText} action={<Button variant="primary" icon="plus" onClick={() => dlg.open({ kind: "viewing" })}>{t.viewings.new}</Button>} /></Card>
+        <Card><EmptyState image={tab === "all" || tab === "upcoming" ? "/images/brand/empty-door.jpg" : undefined} icon="calendar" title={t.viewings.empty[tab]} text={t.viewings.emptyText} action={<Button variant="primary" icon="plus" onClick={() => dlg.open({ kind: "viewing" })}>{t.viewings.new}</Button>} /></Card>
       ) : (
         <ViewingList list={lists[tab]} conflicts={conflictIds} onOpen={setFocus} />
       )}

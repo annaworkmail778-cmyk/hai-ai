@@ -71,6 +71,10 @@ function Company() {
   );
   return (
     <Section id="company">
+      <div className="relative -mx-4 -mt-1 mb-4 h-32 overflow-hidden sm:-mx-5 sm:h-40">
+        <img src="/images/brand/office.jpg" alt="" aria-hidden loading="lazy" decoding="async" className="h-full w-full object-cover" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-surface/70 to-transparent" />
+      </div>
       <form className="grid gap-3.5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
         {F("name", t.settings.company.name)}{F("legalName", t.settings.company.legal)}{F("phone", t.settings.company.phone, "tel")}{F("email", t.settings.company.email, "email")}{F("website", t.settings.company.website)}{F("address", t.settings.company.address)}
         <div className="flex justify-end gap-2 sm:col-span-2">
@@ -252,6 +256,7 @@ function About() {
         <div><dt className="text-xs text-muted">{t.settings.about.storage}</dt><dd className="mt-0.5 font-medium">v{STORAGE_VERSION}</dd></div>
         <div><dt className="text-xs text-muted">{t.settings.about.seeded}</dt><dd className="mt-0.5 font-medium">{f.dayLong(db.seededAt)}, {f.time(db.seededAt)}</dd></div>
         <div><dt className="text-xs text-muted">{t.settings.about.build}</dt><dd className="mt-0.5 text-ink-2">{t.settings.about.buildText}</dd></div>
+        <div><dt className="text-xs text-muted">{t.settings.about.photos}</dt><dd className="mt-0.5 text-ink-2">{t.settings.about.photosText}</dd></div>
       </dl>
       <p className="mt-4 rounded-lg bg-accent-soft px-3 py-2 text-xs text-accent-ink">{t.app.demoLong}</p>
     </Section>

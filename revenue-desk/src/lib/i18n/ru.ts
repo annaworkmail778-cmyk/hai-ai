@@ -422,6 +422,7 @@ export const ru: Dict = {
     gallery: "Фото",
     photoOf: (i: number, n: number) => `Фото ${i} из ${n}`,
     illustration: "Иллюстрация",
+    demoPhoto: "Демо-фото · создано ИИ",
     details: "Подробности",
     price: "Цена",
     pricePerSqm: "Цена за м²",
@@ -727,6 +728,8 @@ export const ru: Dict = {
       build: "Прототип",
       buildText: "Прототип интерфейса: без сервера, входа в систему и живых интеграций.",
       seeded: "Демо-данные созданы",
+      photos: "Фотографии",
+      photosText: "Изображения созданы ИИ: вымышленные места и люди, только для демо.",
     },
   },
 

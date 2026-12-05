@@ -87,7 +87,7 @@ export function PropertiesView() {
       <p className="mb-2 text-sm text-muted" aria-live="polite">{t.properties.count(rows.length)}</p>
 
       {!db.properties.length ? (
-        <Card><EmptyState icon="building" title={t.properties.emptyTitle} text={t.properties.emptyText} action={<Button variant="primary" icon="plus" onClick={() => dlg.open({ kind: "property" })}>{t.properties.new}</Button>} /></Card>
+        <Card><EmptyState image="/images/brand/empty-door.jpg" title={t.properties.emptyTitle} text={t.properties.emptyText} action={<Button variant="primary" icon="plus" onClick={() => dlg.open({ kind: "property" })}>{t.properties.new}</Button>} /></Card>
       ) : !rows.length ? (
         <Card><EmptyState icon="search" title={t.states.noMatchTitle} text={t.states.noMatchText} action={<Button onClick={clear}>{t.common.clearFilters}</Button>} /></Card>
       ) : view === "grid" ? (
@@ -137,7 +137,7 @@ function PropertyCard({ p, delay }: { p: Property; delay: number }) {
   return (
     <article style={{ animationDelay: `${delay}ms` }} className="fade-up lift group relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card">
       <Link href={`/properties/${p.id}`} className="relative block aspect-[16/10] overflow-hidden bg-subtle">
-        <PropertyThumb p={p} className="transition-transform duration-500 group-hover:scale-[1.03]" label={tx(p.title)} />
+        <PropertyThumb p={p} className="transition-transform duration-500 group-hover:scale-[1.03]" label={tx(p.title)} sizes="(min-width: 1280px) 420px, (min-width: 640px) 50vw, 100vw" />
         <div className="absolute left-3 top-3 flex gap-1.5">
           <Badge tone="ink" className="!bg-ink/85">{t.dealTypeFor[p.deal]}</Badge>
           {p.status !== "available" && <ListingBadge status={p.status} className="ring-1 ring-surface" />}
@@ -241,7 +241,7 @@ export function PropertyDetailView({ id }: { id: string }) {
           <Card pad={false} className="overflow-hidden">
             <div className="relative aspect-[16/9] bg-subtle">
               {cur.src ? <img src={cur.src} alt={t.property.photoOf(img + 1, images.length)} className="fade-in h-full w-full object-cover" key={cur.id} /> : <PropertyArt key={cur.id} kind={cur.art ?? "facade"} type={p.type} palette={p.palette} className="fade-in h-full w-full" label={t.property.photoOf(img + 1, images.length)} />}
-              {!cur.src && <span className="absolute bottom-3 left-3 rounded-md bg-surface/90 px-2 text-2xs font-medium leading-5 text-muted">{t.property.illustration}</span>}
+              {(!cur.src || cur.demo) && <span className="absolute bottom-3 left-3 rounded-md bg-surface/90 px-2 text-2xs font-medium leading-5 text-muted">{cur.src ? t.property.demoPhoto : t.property.illustration}</span>}
               {images.length > 1 && (
                 <>
                   <button type="button" aria-label={t.common.previous} onClick={() => setImg((img - 1 + images.length) % images.length)} className="press absolute left-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-surface/90 shadow-card hover:bg-surface"><Icon name="chevronLeft" size={18} /></button>
@@ -254,7 +254,7 @@ export function PropertyDetailView({ id }: { id: string }) {
               <div className="scrollbar-none flex gap-2 overflow-x-auto p-3" role="tablist" aria-label={t.property.gallery}>
                 {images.map((im, i) => (
                   <button key={im.id} type="button" role="tab" aria-selected={i === img} aria-label={t.property.photoOf(i + 1, images.length)} onClick={() => setImg(i)} className={cn("h-14 w-20 shrink-0 overflow-hidden rounded-md ring-2 transition", i === img ? "ring-ink" : "ring-transparent opacity-70 hover:opacity-100")}>
-                    {im.src ? <img src={im.src} alt="" className="h-full w-full object-cover" /> : <PropertyArt kind={im.art ?? "facade"} type={p.type} palette={p.palette} className="h-full w-full" />}
+                    {im.src ? <img src={im.thumb ?? im.src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <PropertyArt kind={im.art ?? "facade"} type={p.type} palette={p.palette} className="h-full w-full" />}
                   </button>
                 ))}
               </div>

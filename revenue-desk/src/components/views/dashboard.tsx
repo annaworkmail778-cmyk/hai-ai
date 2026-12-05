@@ -54,15 +54,19 @@ export function DashboardView() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
-        <div>
-          <p className="text-sm text-muted">{f.weekday(now)}, {f.dayLong(now)}</p>
-          <h1 className="mt-0.5 text-xl font-semibold tracking-tight sm:text-2xl">{t.dashboard.greeting(tx(me?.name).split(" ")[0])}</h1>
-          <p className="mt-1 text-base text-muted">{t.dashboard.sub}</p>
-        </div>
-        <div className="flex gap-2">
-          <Button icon="calendar" onClick={() => dlg.open({ kind: "viewing" })}>{t.shell.createViewing}</Button>
-          <Button variant="primary" icon="userPlus" onClick={() => dlg.open({ kind: "lead" })}>{t.shell.createLead}</Button>
+      <div className="fade-in relative mb-5 overflow-hidden rounded-2xl bg-ink shadow-card sm:mb-6">
+        <img src="/images/brand/hero-dusk.jpg" alt="" aria-hidden decoding="async" className="absolute inset-0 h-full w-full object-cover object-[70%_60%] print:hidden" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/75 to-ink/10 print:hidden" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4 px-5 py-6 sm:px-7 sm:py-8">
+          <div className="max-w-xl">
+            <p className="text-sm text-white/70">{f.weekday(now)}, {f.dayLong(now)}</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t.dashboard.greeting(tx(me?.name).split(" ")[0])}</h1>
+            <p className="mt-1.5 text-base text-white/75">{t.dashboard.sub}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button icon="calendar" className="!border-white/20 !bg-white/10 !text-white backdrop-blur hover:!bg-white/20" onClick={() => dlg.open({ kind: "viewing" })}>{t.shell.createViewing}</Button>
+            <Button variant="accent" icon="userPlus" onClick={() => dlg.open({ kind: "lead" })}>{t.shell.createLead}</Button>
+          </div>
         </div>
       </div>
 
@@ -75,7 +79,7 @@ export function DashboardView() {
       </div>
 
       {empty && (
-        <Card className="mt-4"><EmptyState title={t.states.emptyTitle} text={t.leads.emptyText} action={<Button variant="primary" icon="userPlus" onClick={() => dlg.open({ kind: "lead" })}>{t.shell.createLead}</Button>} /></Card>
+        <Card className="mt-4"><EmptyState image="/images/brand/empty-keys.jpg" title={t.states.emptyTitle} text={t.leads.emptyText} action={<Button variant="primary" icon="userPlus" onClick={() => dlg.open({ kind: "lead" })}>{t.shell.createLead}</Button>} /></Card>
       )}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">

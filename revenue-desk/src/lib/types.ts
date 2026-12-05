@@ -19,6 +19,8 @@ export interface Agent {
   email: string;
   active: boolean;
   color: number; // index into AGENT_COLORS
+  /** Bundled demo portrait (fictional person, AI-generated). */
+  photo?: string;
 }
 
 export const STAGES = ["new", "contacted", "qualified", "matched", "viewing", "negotiation", "reserved", "won", "lost"] as const;
@@ -123,7 +125,8 @@ export interface Lead {
 }
 
 export type ArtKind = "facade" | "living" | "kitchen" | "bedroom" | "plan" | "view";
-export interface PropertyImage { id: string; art?: ArtKind; src?: string }
+/** `src` is an uploaded photo (data URL) or a bundled demo photo path; `thumb` a smaller copy; `demo` marks bundled AI-generated demo photos. */
+export interface PropertyImage { id: string; art?: ArtKind; src?: string; thumb?: string; demo?: boolean }
 
 export interface Property {
   id: string;

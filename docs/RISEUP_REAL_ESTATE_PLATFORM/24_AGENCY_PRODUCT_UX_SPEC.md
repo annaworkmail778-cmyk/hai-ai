@@ -38,7 +38,11 @@ Layout:
 
 - Black/orange premium minimal: ink `#141518`, canvas `#f6f6f4`, accent `#f2651c`, soft accent `#fdf0e8`.
 - System font stack only. No remote fonts, images or scripts.
-- Property photos are replaced by locally generated SVG illustrations (`components/art.tsx`): facade, living room, kitchen, bedroom, floor plan and land, in 6 palettes. Users can also upload real photos, which are downscaled in the browser.
+- **Imagery (bundled, no remote requests):**
+  - Every demo property has 3–5 photorealistic **AI-generated demo photos** of fictional places (`public/images/properties/<id>/`, 1280 px plus a 480 px thumbnail). The gallery labels them "Demo photo · AI-generated".
+  - The six team members have AI-generated portraits of fictional people (`public/images/team/`), used in avatars everywhere.
+  - Brand images: the dashboard banner (city at dusk), the office cover in Settings → Company, and the empty-state pictures (keys, open door).
+  - The SVG illustrations (`components/art.tsx`) remain as floor plans, as fallbacks for new properties, and as an option in the property form. Users can also upload their own photos.
 - Charts use one validated categorical palette (`#3a6fc4`, `#e8641c`, `#1f9a86`, `#9a5bd0`), checked for colour-vision-deficiency separation. Single-series bars are neutral graphite.
 - **Motion:**
   - Effects: `fade-up` and `fade-in` entrances, button press, card lift, bar growth and line drawing.
@@ -183,7 +187,7 @@ Layout:
 - **Demo data:**
   - Storage usage in KB and a "Reset demo data" button with confirmation.
   - A "state preview" segmented control (data / loading / empty / error) to inspect empty, loading and error states without touching data.
-- **About:** version 0.2.0, storage v1, and the prototype disclaimer.
+- **About:** version 0.2.0, storage v2, a note that photos and portraits are AI-generated, and the prototype disclaimer.
 
 ## 13. Accessibility
 

@@ -5,7 +5,7 @@
  * Nothing renders until the browser has loaded the data, so server and client HTML never disagree (no hydration errors).
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createDemoDB, STORAGE_VERSION } from "./demo/seed";
+import { DEMO_AGENT_PHOTOS, createDemoDB, demoImages, hasDemoPhotos, STORAGE_VERSION } from "./demo/seed";
 import { I18nProvider, readLang } from "./i18n";
 import { byId, isOpenStage, nextId } from "./logic";
 import type { Activity, Agent, Company, DB, Deal, Lang, Lead, ListingStatus, Property, Settings, SpendEntry, Stage, Task, Text, Viewing, ViewingResult } from "./types";
@@ -14,10 +14,10 @@ const KEY = "riseup-revenue-desk:data";
 export type Preview = "data" | "empty" | "loading" | "error";
 export type ToastTone = "ok" | "bad" | "info";
 
-function valid(x: unknown): x is DB {
+function valid(x: unknown, version = STORAGE_VERSION): x is DB {
   if (!x || typeof x !== "object") return false;
   const d = x as Partial<DB>;
-  return d.version === STORAGE_VERSION && [d.leads, d.properties, d.viewings, d.tasks, d.agents, d.campaigns, d.spend].every(Array.isArray) && !!d.settings && !!d.company;
+  return d.version === version && [d.leads, d.properties, d.viewings, d.tasks, d.agents, d.campaigns, d.spend].every(Array.isArray) && !!d.settings && !!d.company;
 }
 function load(): { db: DB; restored: "ok" | "fresh" | "invalid" } {
   try {
@@ -25,10 +25,20 @@ function load(): { db: DB; restored: "ok" | "fresh" | "invalid" } {
     if (!raw) return { db: createDemoDB(Date.now()), restored: "fresh" };
     const parsed = JSON.parse(raw);
     if (valid(parsed)) return { db: parsed, restored: "ok" };
+    if (valid(parsed, 1)) return { db: migrateV1(parsed), restored: "ok" };
     return { db: createDemoDB(Date.now()), restored: "invalid" };
   } catch {
     return { db: createDemoDB(Date.now()), restored: "invalid" };
   }
+}
+/** v1 → v2: give seeded properties and team members their bundled demo photos, unless the user already added photos. */
+function migrateV1(d: DB): DB {
+  return {
+    ...d,
+    version: STORAGE_VERSION,
+    properties: d.properties.map((p) => (hasDemoPhotos(p.id) && !p.images.some((im) => im.src) ? { ...p, images: demoImages(p.id, p.type) } : p)),
+    agents: d.agents.map((a) => (a.photo || !DEMO_AGENT_PHOTOS.has(a.id) ? a : { ...a, photo: `/images/team/${a.id}.jpg` })),
+  };
 }
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const log = (a: Omit<Activity, "id" | "at"> & { at?: number }): Activity => ({ id: uid("A"), at: a.at ?? Date.now(), ...a });

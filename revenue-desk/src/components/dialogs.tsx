@@ -317,7 +317,7 @@ function PropertyForm({ id, ownerLeadId, onClose }: { id?: string; ownerLeadId?:
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {v.images.map((img, i) => (
               <div key={img.id} className="group relative aspect-[4/3] overflow-hidden rounded-lg bg-subtle ring-1 ring-line">
-                {img.src ? <img src={img.src} alt="" className="h-full w-full object-cover" /> : <PropertyArt kind={img.art ?? "facade"} type={v.type} palette={palette} className="h-full w-full" />}
+                {img.src ? <img src={img.thumb ?? img.src} alt="" className="h-full w-full object-cover" /> : <PropertyArt kind={img.art ?? "facade"} type={v.type} palette={palette} className="h-full w-full" />}
                 {i === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-ink/80 px-1.5 text-2xs font-medium leading-5 text-white">{t.propertyForm.cover}</span>}
                 <div className="absolute inset-x-1.5 bottom-1.5 flex justify-end gap-1">
                   {i > 0 && <button type="button" onClick={() => move(i)} className="rounded bg-surface/95 px-1.5 text-2xs font-medium leading-5 text-ink shadow-xs hover:bg-surface">{t.propertyForm.makeCover}</button>}

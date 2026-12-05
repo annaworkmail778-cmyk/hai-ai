@@ -41,6 +41,7 @@ export function useLabels() {
 export function AgentAvatar({ agent, size = 24, className }: { agent?: Agent; size?: number; className?: string }) {
   const { t, tx } = useI18n();
   const name = agent ? tx(agent.name) : t.common.unassigned;
+  if (agent?.photo) return <img src={agent.photo} alt="" title={name} aria-hidden width={size} height={size} loading="lazy" decoding="async" className={cn("shrink-0 rounded-full bg-subtle object-cover", className)} style={{ width: size, height: size }} />;
   return (
     <span title={name} aria-hidden className={cn("inline-grid shrink-0 place-items-center rounded-full font-semibold text-white", !agent && "border border-dashed border-line-2 !text-faint", className)} style={{ width: size, height: size, fontSize: size * 0.4, background: agent ? agentColor(agent) : "transparent" }}>
       {agent ? initials(name) : <Icon name="user" size={size * 0.55} />}
@@ -115,9 +116,13 @@ export function CaptureMark({ recorded }: { recorded?: Recorded }) {
 }
 
 /** First image of a property: uploaded photo or illustrated placeholder. */
-export function PropertyThumb({ p, className, index = 0, label }: { p: Property; className?: string; index?: number; label?: string }) {
+export function PropertyThumb({ p, className, index = 0, label, sizes }: { p: Property; className?: string; index?: number; label?: string; sizes?: string }) {
   const img = p.images[index] ?? p.images[0];
-  if (img?.src) return <img src={img.src} alt={label ?? ""} className={cn("h-full w-full object-cover", className)} />;
+  if (img?.src) {
+    // Bundled photos have a small copy: tiny thumbnails use it; large cards (with `sizes`) let the browser pick.
+    const srcSet = img.thumb && sizes ? `${img.thumb} 480w, ${img.src} 1280w` : undefined;
+    return <img src={img.thumb && !sizes ? img.thumb : img.src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt={label ?? ""} loading="lazy" decoding="async" className={cn("h-full w-full object-cover", className)} />;
+  }
   return <PropertyArt kind={img?.art ?? "facade"} type={p.type} palette={p.palette} className={cn("h-full w-full", className)} label={label} />;
 }
 

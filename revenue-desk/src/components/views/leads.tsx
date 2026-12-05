@@ -77,7 +77,7 @@ export function LeadsView() {
       <p className="mb-2 text-sm text-muted" aria-live="polite">{t.leads.count(rows.length)}</p>
 
       {!db.leads.length ? (
-        <Card><EmptyState title={t.leads.emptyTitle} text={t.leads.emptyText} action={<Button variant="primary" icon="userPlus" onClick={() => dlg.open({ kind: "lead" })}>{t.leads.new}</Button>} /></Card>
+        <Card><EmptyState image="/images/brand/empty-keys.jpg" title={t.leads.emptyTitle} text={t.leads.emptyText} action={<Button variant="primary" icon="userPlus" onClick={() => dlg.open({ kind: "lead" })}>{t.leads.new}</Button>} /></Card>
       ) : !rows.length ? (
         <Card><EmptyState icon="search" title={t.states.noMatchTitle} text={t.states.noMatchText} action={<Button onClick={clear}>{t.common.clearFilters}</Button>} /></Card>
       ) : view === "table" ? (

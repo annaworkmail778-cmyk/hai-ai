@@ -438,12 +438,16 @@ export function Toast({ toast }: { toast: { id: number; msg: string; tone: "ok" 
 }
 
 /* ---------- states ---------- */
-export function EmptyState({ icon = "inbox", title, text, action, className }: { icon?: IconName; title: string; text?: string; action?: ReactNode; className?: string }) {
+export function EmptyState({ icon = "inbox", image, title, text, action, className }: { icon?: IconName; image?: string; title: string; text?: string; action?: ReactNode; className?: string }) {
   return (
     <div className={cn("fade-in grid place-items-center gap-2 px-4 py-12 text-center", className)}>
-      <span className="relative grid size-12 place-items-center rounded-2xl bg-subtle text-muted ring-1 ring-line">
-        <Icon name={icon} size={22} />
-      </span>
+      {image ? (
+        <img src={image} alt="" aria-hidden loading="lazy" decoding="async" className="mb-1 size-28 rounded-2xl object-cover ring-1 ring-line" />
+      ) : (
+        <span className="relative grid size-12 place-items-center rounded-2xl bg-subtle text-muted ring-1 ring-line">
+          <Icon name={icon} size={22} />
+        </span>
+      )}
       <div className="mt-1 text-base font-semibold text-ink">{title}</div>
       {text && <div className="max-w-sm text-sm text-muted">{text}</div>}
       {action && <div className="mt-2">{action}</div>}

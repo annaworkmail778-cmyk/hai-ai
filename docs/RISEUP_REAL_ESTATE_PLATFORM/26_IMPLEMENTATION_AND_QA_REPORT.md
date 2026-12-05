@@ -23,7 +23,7 @@ Not built, by design:
 | Avoid root configuration changes | None in this task. `revenue-desk/next.config.ts` (redirects) is inside the prototype |
 | No buttons without an action | Every button performs an action. Integrations have badges only, no fake "Connect" |
 | No pretend integrations | All six integrations are labelled "Not connected" with an explanatory note |
-| No remote fonts/images | System fonts. Property imagery is local SVG illustrations or photos the user uploads |
+| No remote fonts/images | System fonts. Bundled local demo photos (AI-generated, labelled), SVG illustrations, or photos the user uploads |
 
 ## 3. Architecture
 
@@ -53,7 +53,7 @@ revenue-desk/
 
 Notes:
 - **Stack:** Next.js 16.2.9 (App Router, Turbopack), React 19, Tailwind CSS 4 and TypeScript. There are no runtime dependencies beyond Next/React.
-- **State:** one `DeskProvider` keeps the database in React state and writes it to `localStorage["riseup-revenue-desk:data"]` with `version: 1`.
+- **State:** one `DeskProvider` keeps the database in React state and writes it to `localStorage["riseup-revenue-desk:data"]` with `version: 2`. Data saved by v1 (version 1) is migrated on load: seeded properties without photos and the seeded team get their bundled photos, and every other user change is kept.
 - **Validation and recovery:**
   - On load, the stored object is validated (version and array shapes).
   - Invalid or corrupt data is replaced by fresh demo data.
@@ -187,7 +187,22 @@ Location: `docs/RISEUP_REAL_ESTATE_PLATFORM/screenshots/v2/` (20 files, device s
 
 The PNG files directly in `screenshots/` are from the v0.1 prototype (docs 21–23) and are kept for comparison.
 
-## 9. Limitations
+## 9. Demo photo library (added after the first v0.2 commit)
+
+- **Source:** 80 images generated with Google Flow from the master prompt in this project, delivered as one ZIP.
+  - Breakdown: 70 property photos for P-101…P-115, 6 team portraits, 4 brand images.
+- **Processing:** with ImageMagick. Metadata was stripped; property photos are 1280 px wide (JPEG q74, progressive) with 480 px thumbnails (q70); portraits are 256 × 256 px; folders and files were renamed by content (`01-facade`, `02-living`, …).
+- **Size:** total ≈ 11 MB in `revenue-desk/public/images/`.
+- **Performance:** small previews load the thumbnail, cards use `srcset`/`sizes`, and every image uses `loading="lazy"` and `decoding="async"`.
+- **Honesty:** gallery photos carry the "Demo photo · AI-generated" label, and Settings → About states that the photos and portraits are AI-generated and fictional.
+- **Re-verified after integration:**
+  - `tsc` and `next build` pass.
+  - `flow.js` passes 34 / 34.
+  - `smoke.js` finds 0 overflows and no console errors except the expected 404.
+  - The v1 → v2 migration was checked: photos were added and the user's edits were kept.
+  - The screenshots in `screenshots/v2/` were regenerated.
+
+## 10. Limitations
 
 - **Single browser:** data lives in one browser's localStorage. There are no accounts, sync or multi-user editing, and clearing site data removes everything. Uploaded photos count against the roughly 5 MB browser quota; a warning appears when it is full.
 - **No integrations:** leads are entered manually.
@@ -199,4 +214,5 @@ The PNG files directly in `screenshots/` are from the v0.1 prototype (docs 21–
 - **Business hours:** "business minutes" use a fixed schedule (Mon–Fri 09:30–19:00, Sat 10:00–16:00, Sunday off). It is not configurable in the UI.
 - **Calendar:** the week view shows 09:00–20:00. Viewings outside those hours appear in the lists but not in the grid.
 - **Responsive tables:** on phones the leads/properties tables scroll horizontally inside their card. The Kanban board also scrolls horizontally.
+- **AI images:** the demo photos are AI-generated images of fictional places and people. They must be replaced with real, licensed photos before any real listing or client use.
 - **Demo data:** the demo is regenerated relative to the current date on first load or reset, so numbers on screenshots differ from day to day.

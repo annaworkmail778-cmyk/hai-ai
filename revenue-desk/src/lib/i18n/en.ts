@@ -418,6 +418,7 @@ export const en = {
     gallery: "Photos",
     photoOf: (i: number, n: number) => `Photo ${i} of ${n}`,
     illustration: "Illustration",
+    demoPhoto: "Demo photo · AI-generated",
     details: "Details",
     price: "Price",
     pricePerSqm: "Price per m²",
@@ -723,6 +724,8 @@ export const en = {
       build: "Prototype",
       buildText: "Frontend-only prototype. No backend, sign-in or live integrations.",
       seeded: "Demo data created",
+      photos: "Photos",
+      photosText: "AI-generated images of fictional places and people, for the demo only.",
     },
   },
 
