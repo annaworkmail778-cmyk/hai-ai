@@ -185,7 +185,11 @@ export interface Task {
 export interface Campaign { id: string; name: Text; source: SourceId }
 export interface SpendEntry { id: string; campaignId: string; weekStart: number; amount: number; enteredBy: string; enteredAt: number }
 
-export interface Company { name: string; legalName: string; phone: string; email: string; website: string; address: Text }
+export interface Company {
+  name: string; legalName: string; phone: string; email: string; website: string; address: Text;
+  /** Agency demo pack only: the agency's logo and a note on what is real and what is invented. */
+  logo?: string; notice?: Text;
+}
 export interface Settings {
   usdRate: number; // AMD per USD, used to total sale prices and commissions
   saleCommissionPct: number; // % of the sale price
@@ -199,6 +203,8 @@ export interface Settings {
 export interface DB {
   version: number;
   seededAt: number;
+  /** Id of the agency demo pack this data was created from (src/lib/demo/pack.ts); undefined = regular demo. */
+  pack?: string;
   meId: string;
   company: Company;
   settings: Settings;

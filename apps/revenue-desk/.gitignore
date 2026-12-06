@@ -5,3 +5,8 @@ out
 next-env.d.ts
 .netlify
 .env*.local
+
+# Agency demo packs: agency data, never committed (see scripts/make-pack.mjs)
+packs/*
+!packs/README.md
+public/pack/

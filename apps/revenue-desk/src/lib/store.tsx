@@ -8,6 +8,7 @@ import { applyStoredPresentation } from "./presentation";
 import { clock } from "./time";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DEMO_AGENT_PHOTOS, createDemoDB, demoImages, hasDemoPhotos, STORAGE_VERSION } from "./demo/seed";
+import { loadPack } from "./demo/pack";
 import { I18nProvider, readLang } from "./i18n";
 import { byId, isOpenStage, nextId } from "./logic";
 import type { Activity, Agent, Company, DB, Deal, Lang, Lead, ListingStatus, Property, Settings, SpendEntry, Stage, Task, Text, Viewing, ViewingResult } from "./types";
@@ -21,14 +22,16 @@ function valid(x: unknown, version = STORAGE_VERSION): x is DB {
   const d = x as Partial<DB>;
   return d.version === version && [d.leads, d.properties, d.viewings, d.tasks, d.agents, d.campaigns, d.spend].every(Array.isArray) && !!d.settings && !!d.company;
 }
-function load(): { db: DB; restored: "ok" | "fresh" | "invalid" } {
+/** `pack` is the agency demo pack of this deployment: data saved from another pack (or none) is replaced. */
+function load(pack: string | undefined): { db: DB; restored: "ok" | "fresh" | "invalid" } {
   try {
     if (applyStoredPresentation() === "stale") return { db: createDemoDB(clock()), restored: "fresh" };
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return { db: createDemoDB(clock()), restored: "fresh" };
     const parsed = JSON.parse(raw);
+    if (valid(parsed) && parsed.pack !== pack) return { db: createDemoDB(clock()), restored: "fresh" };
     if (valid(parsed)) return { db: parsed, restored: "ok" };
-    if (valid(parsed, 1)) return { db: migrateV1(parsed), restored: "ok" };
+    if (valid(parsed, 1) && !pack) return { db: migrateV1(parsed), restored: "ok" };
     return { db: createDemoDB(clock()), restored: "invalid" };
   } catch {
     return { db: createDemoDB(clock()), restored: "invalid" };
@@ -63,12 +66,16 @@ function useDeskState() {
   rawRef.current = raw;
 
   useEffect(() => {
-    const r = load();
-    restoredRef.current = r.restored;
-    setRaw(r.db);
-    setNow(clock()); // load() may have applied the presentation clock
+    let alive = true;
+    loadPack().then((pack) => {
+      if (!alive) return;
+      const r = load(pack?.id);
+      restoredRef.current = r.restored;
+      setRaw(r.db);
+      setNow(clock()); // load() may have applied the presentation clock
+    });
     const i = window.setInterval(() => setNow(clock()), 30_000);
-    return () => window.clearInterval(i);
+    return () => { alive = false; window.clearInterval(i); };
   }, []);
   useEffect(() => {
     if (!raw) return;

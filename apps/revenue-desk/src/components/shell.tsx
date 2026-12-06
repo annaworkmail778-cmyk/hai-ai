@@ -95,15 +95,18 @@ function LoadingPage() {
   );
 }
 
+/** RISEUP's mark, or the agency's own logo and name when an agency demo pack is loaded. */
 function Brand() {
   const { t } = useI18n();
+  const { db } = useDesk();
+  const logo = db.company.logo;
   return (
     <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-md">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/riseup-r.png" alt="" width={36} height={32} className="h-8 w-9 shrink-0 object-contain" />
+      <img src={logo ?? "/brand/riseup-r.png"} alt="" width={36} height={32} className={cn("h-8 w-9 shrink-0 object-contain", logo && "rounded-md")} />
       <span className="min-w-0 leading-tight">
-        <span className="block text-sm font-bold tracking-[0.08em] text-ink">{t.app.brand}</span>
-        <span className="block truncate text-xs text-muted">{t.app.product}</span>
+        <span className="block truncate text-sm font-bold tracking-[0.08em] text-ink">{logo ? db.company.name : t.app.brand}</span>
+        <span className="block truncate text-xs text-muted">{logo ? `${t.app.brand} ${t.app.product}` : t.app.product}</span>
       </span>
     </Link>
   );
@@ -132,7 +135,7 @@ function Sidebar({ counts }: { counts: ReturnType<typeof useCounts> }) {
         })}
       </nav>
       <div className="border-t border-line p-3">
-        <div className="mb-2 flex items-center gap-2 rounded-lg bg-subtle px-2.5 py-2 text-xs text-muted" title={t.app.demoLong}>
+        <div className="mb-2 flex items-center gap-2 rounded-lg bg-subtle px-2.5 py-2 text-xs text-muted" title={db.company.notice ? tx(db.company.notice) : t.app.demoLong}>
           <Badge tone="accent" className="!h-5">{t.app.demo}</Badge>
           <span className="truncate">{db.company.name}</span>
         </div>

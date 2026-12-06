@@ -7,6 +7,7 @@
 import { DAY, HOUR, MIN, addDays, at, nextSlot, shiftBusinessMinutes, startOfWeek } from "../time";
 import type { Activity, Agent, ArtKind, Campaign, DB, Lead, LocationId, Property, PropertyType, SpendEntry, Stage, Task, Text, Viewing } from "../types";
 import { STAGES } from "../types";
+import { getPack, type Pack } from "./pack";
 
 export const STORAGE_VERSION = 2;
 const L = (hy: string, ru: string, en: string): Text => ({ hy, ru, en });
@@ -249,9 +250,40 @@ const WEEKLY = { meta: [32000, 30000, 35000, 28000, 34000, 31000, 33000, 30000],
 let actSeq = 0;
 const act = (a: Omit<Activity, "id">): Activity => ({ id: `A-${++actSeq}`, ...a });
 
-export function createDemoDB(now: number): DB {
+/** The seeded clients, viewings and tasks, re-pointed at an agency pack's listings (see ./pack.ts). */
+function packSpecs(pack: Pack) {
+  const map = (id: string) => (id in pack.propertyMap ? pack.propertyMap[id] : id);
+  const leads: LSpec[] = LEADS.map((s) => {
+    const patch = pack.leads?.[s.id];
+    const p = s.deal ? map(s.deal.p) : null;
+    const deal = s.deal && p ? { ...s.deal, p, value: patch?.deal?.value ?? s.deal.value, actual: patch?.deal?.actual ?? s.deal.actual } : undefined;
+    return {
+      ...s, type: patch?.clientType ?? s.type, req: patch?.req ?? s.req, notes: patch?.notes ?? s.notes, deal,
+      matches: (s.matches ?? []).map(map).filter((x): x is string => !!x),
+    };
+  });
+  const viewings: VSpec[] = VIEWINGS.flatMap((v) => {
+    const p = map(v.p);
+    const patch = pack.viewings?.[v.id];
+    return p ? [{ ...v, p, note: patch?.notes ?? v.note, next: patch?.nextAction ?? v.next }] : [];
+  });
+  const tasks: TSpec[] = TASKS.flatMap((t) => {
+    const p = t.p ? map(t.p) : undefined;
+    if (p === null) return [];
+    return [{ ...t, p, title: pack.tasks?.[t.id]?.title ?? t.title }];
+  });
+  return { leads, viewings, tasks };
+}
+
+export function createDemoDB(now: number, pack: Pack | null = getPack()): DB {
   actSeq = 0;
-  const properties: Property[] = P.map((p, i) => {
+  const { leads: LEAD_SPECS, viewings: VIEWING_SPECS, tasks: TASK_SPECS } = pack ? packSpecs(pack) : { leads: LEADS, viewings: VIEWINGS, tasks: TASKS };
+  const properties: Property[] = pack
+    ? pack.properties.map(({ created, ...p }) => {
+        const createdAt = at(now, created, "10:00");
+        return { ...p, createdAt, updatedAt: createdAt };
+      })
+    : P.map((p, i) => {
     const { created, owner, ...rest } = p;
     const createdAt = at(now, created, "10:00");
     return {
@@ -265,7 +297,7 @@ export function createDemoDB(now: number): DB {
     };
   });
 
-  const viewings: Viewing[] = VIEWINGS.map((v) => {
+  const viewings: Viewing[] = VIEWING_SPECS.map((v) => {
     const start = v.when(now);
     return {
       id: v.id, leadId: v.lead, propertyId: v.p, agentId: v.agent, start, duration: v.dur ?? 45, status: v.status, notes: v.note,
@@ -273,12 +305,12 @@ export function createDemoDB(now: number): DB {
     };
   });
 
-  const tasks: Task[] = TASKS.map((s) => ({
+  const tasks: Task[] = TASK_SPECS.map((s) => ({
     id: s.id, title: s.title, agentId: s.agent, due: s.due(now), leadId: s.lead, propertyId: s.p, viewingId: s.v,
     doneAt: s.done?.(now), createdAt: s.due(now) - 2 * DAY,
   }));
 
-  const leads: Lead[] = LEADS.map((s) => {
+  const leads: Lead[] = LEAD_SPECS.map((s) => {
     const receivedAt = s.biz !== undefined ? shiftBusinessMinutes(now, -s.biz) : at(now, s.day!, s.hm!);
     const firstResponseAt = s.resp !== undefined ? shiftBusinessMinutes(receivedAt, s.resp) : undefined;
     const closedAt = s.deal?.closed !== undefined ? at(now, s.deal.closed, "16:00") : s.lost ? at(now, s.lost.closed, "12:00") : undefined;
@@ -331,8 +363,9 @@ export function createDemoDB(now: number): DB {
   return {
     version: STORAGE_VERSION,
     seededAt: now,
+    pack: pack?.id,
     meId: "aram",
-    company: { name: "Ararat Realty", legalName: "«Արարատ Ռիելթի» ՍՊԸ", phone: "+374 00 100 100", email: "info@example.com", website: "ararat-realty.example", address: L("Երևան, Սարյան փողոց 18", "Ереван, улица Сарьяна, 18", "Saryan St. 18, Yerevan") },
+    company: pack ? { ...pack.company, logo: pack.logo, notice: pack.notice } : { name: "Ararat Realty", legalName: "«Արարատ Ռիելթի» ՍՊԸ", phone: "+374 00 100 100", email: "info@example.com", website: "ararat-realty.example", address: L("Երևան, Սարյան փողոց 18", "Ереван, улица Сарьяна, 18", "Saryan St. 18, Yerevan") },
     settings: { usdRate: 390, saleCommissionPct: 2, rentCommissionPct: 50, leadsView: "table", propertiesView: "grid", compact: false, reduceMotion: false },
     agents: AGENTS,
     leads,

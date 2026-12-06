@@ -20,7 +20,7 @@ export function useLabels() {
   const { db } = useDesk();
   return useMemo(() => {
     const loc = (id: LocationId) => (id in t.district ? t.district[id as keyof typeof t.district] : t.city[id as keyof typeof t.city]);
-    const place = (p: Property) => (p.city === "yerevan" ? `${t.district[p.district ?? "kentron"]}, ${t.city.yerevan}` : t.city[p.city]);
+    const place = (p: Property) => (p.city !== "yerevan" ? t.city[p.city] : p.district ? `${t.district[p.district]}, ${t.city.yerevan}` : t.city.yerevan);
     const agentName = (id?: string) => (id ? tx(byId(db.agents, id)?.name) || t.common.unassigned : t.common.unassigned);
     const budget = (r: Requirements) => {
       if (r.budgetMin === undefined && r.budgetMax === undefined) return t.common.notSet;
