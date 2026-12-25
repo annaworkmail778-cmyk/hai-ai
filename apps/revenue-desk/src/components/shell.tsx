@@ -13,11 +13,12 @@ import { AgentAvatar, PropertyThumb } from "./domain";
 import { Icon, type IconName } from "./icons";
 import { Badge, Button, CardSkeleton, Dropdown, ErrorState, KpiSkeleton, MenuDivider, MenuItem, MenuLabel, Toast, cn } from "./ui";
 
-type NavId = "dashboard" | "leads" | "properties" | "viewings" | "followUps" | "analytics" | "settings";
+type NavId = "dashboard" | "leads" | "properties" | "finder" | "viewings" | "followUps" | "analytics" | "settings";
 const NAV: { id: NavId; href: string; icon: IconName }[] = [
   { id: "dashboard", href: "/", icon: "home" },
   { id: "leads", href: "/leads", icon: "users" },
   { id: "properties", href: "/properties", icon: "building" },
+  { id: "finder", href: "/find", icon: "mic" },
   { id: "viewings", href: "/viewings", icon: "calendar" },
   { id: "followUps", href: "/follow-ups", icon: "tasks" },
   { id: "analytics", href: "/analytics", icon: "chart" },

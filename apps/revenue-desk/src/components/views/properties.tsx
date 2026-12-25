@@ -231,6 +231,7 @@ export function PropertyDetailView({ id }: { id: string }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button icon="pencil" onClick={() => dlg.open({ kind: "property", id: p.id })}>{t.common.edit}</Button>
+          <ButtonLink href={`/properties/${p.id}/reel`} icon="film">{t.reel.buttonLong}</ButtonLink>
           {p.status === "available" && <Button variant="primary" icon="calendar" onClick={() => dlg.open({ kind: "viewing", propertyId: p.id })}>{t.lead.schedule}</Button>}
           <PropertyMenu p={p} trigger="button" />
         </div>

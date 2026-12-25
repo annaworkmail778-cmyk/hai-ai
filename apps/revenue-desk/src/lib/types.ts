@@ -41,7 +41,7 @@ export const DEAL_TYPES = ["sale", "rent"] as const;
 export type DealType = (typeof DEAL_TYPES)[number];
 export const LISTING_STATUSES = ["available", "reserved", "sold", "rented", "archived"] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
-export const LISTING_SOURCES = ["owner", "referral", "website", "partner", "other"] as const;
+export const LISTING_SOURCES = ["owner", "referral", "website", "partner", "listam", "other"] as const;
 export type ListingSource = (typeof LISTING_SOURCES)[number];
 
 export const CITIES = ["yerevan", "abovyan", "tsaghkadzor", "dilijan"] as const;
@@ -151,6 +151,8 @@ export interface Property {
   notes?: Text;
   images: PropertyImage[];
   palette: number; // colour scheme of the illustrated placeholders
+  /** Listing found through the property finder (an outside listing, e.g. list.am); used to show it was already added. */
+  externalRef?: string;
   updatedAt: number;
 }
 

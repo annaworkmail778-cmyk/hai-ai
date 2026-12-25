@@ -1,6 +1,6 @@
 /* Business rules shared by every page: one source of truth for matching, commission, response time and task states. */
 import { MIN, addDays, businessMinutes, sameDay, startOfDay, startOfWeek } from "./time";
-import type { Currency, DB, Lead, LocationId, Property, Stage, Task, Viewing } from "./types";
+import type { Currency, DB, Lead, LocationId, Property, Requirements, Stage, Task, Viewing } from "./types";
 import { OPEN_STAGES, STAGES } from "./types";
 
 export const RESPONSE_TARGET = 15;
@@ -47,8 +47,9 @@ export interface MatchReason { key: "budget" | "location" | "type" | "rooms" | "
 export interface Match { score: number; reasons: MatchReason[] }
 const W = { budget: 30, location: 25, type: 20, rooms: 15, area: 10 };
 
-export function matchProperty(l: Lead, p: Property, rate: number): Match | null {
-  const r = l.req;
+export const matchProperty = (l: Lead, p: Property, rate: number) => matchRequirements(l.req, p, rate);
+/** Scores a listing against requirements: a client's, or a search the agent typed or dictated (property finder). */
+export function matchRequirements(r: Requirements, p: Property, rate: number): Match | null {
   if (p.deal !== r.deal) return null;
   const reasons: MatchReason[] = [];
   if (r.budgetMin !== undefined || r.budgetMax !== undefined) {
