@@ -11,6 +11,7 @@ import { useDesk } from "@/lib/store";
 import type { Lang, Property } from "@/lib/types";
 import { AgentChip, MatchBadge, MatchReasons, PropertyThumb, useLabels } from "../domain";
 import { Icon } from "../icons";
+import { ListingImport } from "./listing-import";
 import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, PageHeader, Select, Textarea, cn } from "../ui";
 
 /* Minimal typing of the Web Speech API (Chrome: webkitSpeechRecognition). */
@@ -152,6 +153,8 @@ export function FinderView() {
           ))}
         </div>
       </Card>
+
+      <ListingImport />
 
       {query && (
         query.empty ? (
