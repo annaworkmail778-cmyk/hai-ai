@@ -17,7 +17,7 @@ import { Badge, Button, Card, CardHeader, EmptyState, Field, Select, Textarea, c
 
 const MAX_PHOTOS = 10;
 type Voice = "none" | "record" | "upload" | "ai";
-interface Tts { configured: boolean; voices: { id: string; name: string }[]; defaultVoice?: string }
+interface Tts { configured: boolean; voices: { id: string; name: string; library?: boolean }[]; defaultVoice?: string }
 interface Audio { buffer: AudioBuffer; url: string; dur: number; text?: string }
 
 const RU_IN: Record<District | City, string> = {
@@ -216,7 +216,7 @@ export function ReelView({ id }: { id: string }) {
       if (r.ok) await decode(await r.blob(), script);
       else {
         const j = (await r.json().catch(() => ({}))) as { error?: string; message?: string };
-        setAudioError(j.error === "too_long" ? t.reel.aiTooLong : `${t.reel.aiFailed}${j.message ? ` (${j.message})` : ""}`);
+        setAudioError(j.error === "too_long" ? t.reel.aiTooLong : j.error === "library_voice" ? t.reel.aiLibraryPaid : `${t.reel.aiFailed}${j.message ? ` (${j.message})` : ""}`);
       }
     } catch { setAudioError(t.reel.aiFailed); }
     setSpeaking(false);
@@ -370,7 +370,14 @@ export function ReelView({ id }: { id: string }) {
                   {tts.voices.length > 1 && (
                     <Field label={t.reel.aiVoice} htmlFor="reel-tts-voice" className="min-w-48">
                       <Select id="reel-tts-voice" value={ttsVoice} disabled={busy || speaking} onChange={(e) => { setTtsVoice(e.target.value); setAudio(null); }}>
-                        {tts.voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                        <optgroup label={t.reel.aiStandard}>
+                          {tts.voices.filter((v) => !v.library).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                        </optgroup>
+                        {tts.voices.some((v) => v.library) && (
+                          <optgroup label={t.reel.aiLibrary}>
+                            {tts.voices.filter((v) => v.library).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                          </optgroup>
+                        )}
                       </Select>
                     </Field>
                   )}

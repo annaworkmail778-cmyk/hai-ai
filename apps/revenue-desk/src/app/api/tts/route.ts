@@ -15,15 +15,19 @@ const key = () => process.env.ELEVENLABS_API_KEY?.trim() || "";
 export async function GET() {
   await connection();
   if (!key()) return Response.json({ configured: false, voices: [] });
-  let voices: { id: string; name: string }[] = [];
+  let voices: { id: string; name: string; library: boolean }[] = [];
   try {
     const r = await fetch(`${API}/v2/voices?page_size=100`, { headers: { "xi-api-key": key() }, cache: "no-store" });
     if (r.ok) {
-      const j = (await r.json()) as { voices?: { voice_id: string; name: string }[] };
-      voices = (j.voices ?? []).map((v) => ({ id: v.voice_id, name: v.name }));
+      const j = (await r.json()) as { voices?: { voice_id: string; name: string; category?: string; is_owner?: boolean; sharing?: { original_voice_id?: string | null } | null }[] };
+      // Voices copied from the Voice Library can be used through the API on paid plans only:
+      // list ElevenLabs' standard (premade) voices first, the library ones after them, marked.
+      voices = (j.voices ?? [])
+        .map((v) => ({ id: v.voice_id, name: v.name, library: !!v.sharing?.original_voice_id || (v.category !== "premade" && v.is_owner === false) }))
+        .sort((a, b) => Number(a.library) - Number(b.library));
     }
   } catch { /* the voice list is optional */ }
-  return Response.json({ configured: true, voices, defaultVoice: process.env.ELEVENLABS_VOICE_ID || voices[0]?.id || FALLBACK_VOICE });
+  return Response.json({ configured: true, voices, defaultVoice: process.env.ELEVENLABS_VOICE_ID || voices.find((v) => !v.library)?.id || voices[0]?.id || FALLBACK_VOICE });
 }
 
 /** Speak the reel script: returns MP3 audio. */
@@ -47,7 +51,8 @@ export async function POST(req: Request) {
     const detail = await r.text().catch(() => "");
     let message = "";
     try { const j = JSON.parse(detail); message = j?.detail?.message ?? j?.detail?.status ?? (typeof j?.detail === "string" ? j.detail : ""); } catch { message = detail.slice(0, 200); }
-    return Response.json({ error: "service", status: r.status, message }, { status: 502 });
+    const library = /library voices/i.test(message);
+    return Response.json({ error: library ? "library_voice" : "service", status: r.status, message }, { status: 502 });
   }
   return new Response(r.body, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" } });
 }
