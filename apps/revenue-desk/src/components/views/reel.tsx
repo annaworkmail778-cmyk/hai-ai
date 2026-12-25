@@ -16,8 +16,9 @@ import { Icon } from "../icons";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Select, Textarea, cn } from "../ui";
 
 const MAX_PHOTOS = 10;
-type Voice = "none" | "record" | "upload";
-interface Audio { buffer: AudioBuffer; url: string; dur: number }
+type Voice = "none" | "record" | "upload" | "ai";
+interface Tts { configured: boolean; voices: { id: string; name: string }[]; defaultVoice?: string }
+interface Audio { buffer: AudioBuffer; url: string; dur: number; text?: string }
 
 const RU_IN: Record<District | City, string> = {
   kentron: "в Центре", arabkir: "в Арабкире", ajapnyak: "в Аджапняке", davtashen: "в Давташене", avan: "в Аване", nor_nork: "в Нор Норке",
@@ -120,6 +121,9 @@ export function ReelView({ id }: { id: string }) {
   const [result, setResult] = useState<{ url: string; blob: Blob; ext: string; aac: boolean; voiced: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   const [supported, setSupported] = useState(true);
+  const [tts, setTts] = useState<Tts | null>(null);
+  const [ttsVoice, setTtsVoice] = useState("");
+  const [speaking, setSpeaking] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const mic = useRef<{ rec: MediaRecorder; stream: MediaStream; timer: number } | null>(null);
   const stopPlay = useRef<() => void>(() => undefined);
@@ -132,6 +136,16 @@ export function ReelView({ id }: { id: string }) {
     setAgentId((cur) => cur || p.agentId || "");
   }, [p, photos]);
   useEffect(() => { setSupported(!!pickMime() && typeof HTMLCanvasElement.prototype.captureStream === "function"); }, []);
+  // Is the AI voice (ElevenLabs) set up on this server?
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/tts").then((r) => (r.ok ? r.json() : null)).then((j: Tts | null) => {
+      if (!alive) return;
+      setTts(j ?? { configured: false, voices: [] });
+      if (j?.configured) { setTtsVoice(j.defaultVoice ?? j.voices[0]?.id ?? ""); setVoice((v) => (v === "none" ? "ai" : v)); }
+    }).catch(() => alive && setTts({ configured: false, voices: [] }));
+    return () => { alive = false; };
+  }, []);
 
   const agent = byId(db.agents, agentId);
   useEffect(() => { if (p && !edited) setScript(writeScript(p, lang, agent, db.company)); }, [p, lang, agent, db.company, edited]);
@@ -171,12 +185,12 @@ export function ReelView({ id }: { id: string }) {
 
   if (!p) return <Card className="mx-auto mt-6 max-w-lg"><EmptyState icon="search" title={t.property.notFound} /></Card>;
 
-  const decode = async (blob: Blob) => {
+  const decode = async (blob: Blob, text?: string) => {
     try {
       const ac = new AudioContext();
       const buffer = await ac.decodeAudioData(await blob.arrayBuffer());
       await ac.close();
-      setAudio({ buffer, url: URL.createObjectURL(blob), dur: buffer.duration });
+      setAudio({ buffer, url: URL.createObjectURL(blob), dur: buffer.duration, text });
       setAudioError("");
     } catch { setAudioError(t.reel.audioBad); }
   };
@@ -195,6 +209,19 @@ export function ReelView({ id }: { id: string }) {
       mic.current = { rec, stream, timer };
     } catch { setAudioError(t.reel.micDenied); }
   };
+  const speak = async () => {
+    setAudioError(""); setSpeaking(true);
+    try {
+      const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: script, lang, voice: ttsVoice }) });
+      if (r.ok) await decode(await r.blob(), script);
+      else {
+        const j = (await r.json().catch(() => ({}))) as { error?: string; message?: string };
+        setAudioError(j.error === "too_long" ? t.reel.aiTooLong : `${t.reel.aiFailed}${j.message ? ` (${j.message})` : ""}`);
+      }
+    } catch { setAudioError(t.reel.aiFailed); }
+    setSpeaking(false);
+  };
+  const pickVoice = (v: Voice) => { if (v !== voice) { setVoice(v); setAudio(null); setAudioError(""); } };
   const stopMic = () => { if (!mic.current) return; window.clearInterval(mic.current.timer); mic.current.rec.stop(); mic.current = null; setRecSec(null); };
 
   const play = () => {
@@ -300,16 +327,23 @@ export function ReelView({ id }: { id: string }) {
             <CardHeader title={t.reel.voice} icon="mic" />
             <div role="radiogroup" aria-label={t.reel.voice} className="grid items-start gap-2 sm:grid-cols-2">
               {(["none", "record", "upload"] as Voice[]).map((v) => (
-                <button key={v} type="button" role="radio" aria-checked={voice === v} disabled={busy} onClick={() => setVoice(v)}
+                <button key={v} type="button" role="radio" aria-checked={voice === v} disabled={busy} onClick={() => pickVoice(v)}
                   className={cn("press flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors", voice === v ? "border-ink bg-ink text-white" : "border-line-2 hover:bg-subtle")}>
                   <Icon name={v === "none" ? "x" : v === "record" ? "mic" : "upload"} size={16} />
                   {v === "none" ? t.reel.voiceNone : v === "record" ? t.reel.voiceRecord : t.reel.voiceUpload}
                 </button>
               ))}
-              <div role="radio" aria-checked={false} aria-disabled className="flex items-start gap-2 rounded-lg border border-dashed border-line-2 px-3 py-2.5 text-sm text-muted">
-                <Icon name="sparkles" size={16} className="mt-0.5 shrink-0" />
-                <span><span className="font-medium text-ink-2">{t.reel.voiceAi}</span> <Badge tone="neutral" className="ml-1">{t.app.demo}</Badge><span className="mt-0.5 block text-xs">{t.reel.voiceAiNote}</span></span>
-              </div>
+              {tts?.configured ? (
+                <button type="button" role="radio" aria-checked={voice === "ai"} disabled={busy} onClick={() => pickVoice("ai")}
+                  className={cn("press flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors", voice === "ai" ? "border-ink bg-ink text-white" : "border-line-2 hover:bg-subtle")}>
+                  <Icon name="sparkles" size={16} />{t.reel.voiceAi}
+                </button>
+              ) : (
+                <div role="radio" aria-checked={false} aria-disabled className="flex items-start gap-2 rounded-lg border border-dashed border-line-2 px-3 py-2.5 text-sm text-muted">
+                  <Icon name="sparkles" size={16} className="mt-0.5 shrink-0" />
+                  <span><span className="font-medium text-ink-2">{t.reel.voiceAi}</span><span className="mt-0.5 block text-xs">{tts ? t.reel.voiceAiNote : "…"}</span></span>
+                </div>
+              )}
             </div>
 
             <div className="mt-4">
@@ -328,6 +362,24 @@ export function ReelView({ id }: { id: string }) {
                     <span className="tnum inline-flex items-center gap-2 text-sm text-bad" aria-live="polite"><span className="size-2 animate-pulse rounded-full bg-bad" />{t.reel.recording} {recSec} s</span>
                   </>
                 )}
+              </div>
+            )}
+            {voice === "ai" && tts?.configured && (
+              <div className="mt-3 space-y-2">
+                <div className="flex flex-wrap items-end gap-2">
+                  {tts.voices.length > 1 && (
+                    <Field label={t.reel.aiVoice} htmlFor="reel-tts-voice" className="min-w-48">
+                      <Select id="reel-tts-voice" value={ttsVoice} disabled={busy || speaking} onChange={(e) => { setTtsVoice(e.target.value); setAudio(null); }}>
+                        {tts.voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                      </Select>
+                    </Field>
+                  )}
+                  <Button variant={audio ? "secondary" : "primary"} icon="sparkles" onClick={speak} disabled={busy || speaking || !script.trim()}>
+                    {speaking ? t.reel.aiGenerating : audio ? t.reel.aiRegenerate : t.reel.aiGenerate}
+                  </Button>
+                </div>
+                {audio && audio.text !== script && <p className="text-xs text-warn">{t.reel.aiStale}</p>}
+                <p className="text-xs text-muted">{t.reel.aiNote}</p>
               </div>
             )}
             {voice === "upload" && (

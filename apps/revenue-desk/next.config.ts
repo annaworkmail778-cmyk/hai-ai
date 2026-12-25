@@ -4,8 +4,9 @@ const headers = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Prototype with fictional demo data: never index it.
+  // The microphone is used on this site only: voice search and reel voice-over.
   { key: "X-Robots-Tag", value: "noindex, nofollow" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
 ];
 
 const nextConfig: NextConfig = {
