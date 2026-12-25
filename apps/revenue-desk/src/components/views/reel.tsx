@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { makeFormat } from "@/lib/format";
 import { listingFeatures } from "@/lib/finder";
+import { hyLatin, hyNumber, hyOrdinal, hyPhone } from "@/lib/hy-speech";
 import { DICTS, textIn, useI18n } from "@/lib/i18n";
 import { byId } from "@/lib/logic";
 import { drawReelFrame, loadReelAssets, pickMime, recordReel, reelTiming, REEL_H, REEL_W, type ReelAssets, type ReelData } from "@/lib/reel";
@@ -37,6 +38,8 @@ const FEATURE_WORDS: Record<Lang, Record<string, string>> = {
 };
 /** Armenian locative: «Արաբկիր» → «Արաբկիրում», «Մալաթիա-Սեբաստիա» → «…Սեբաստիայում». */
 const hyIn = (name: string) => (name.endsWith("ա") ? `${name}յում` : `${name}ում`);
+/** «միահարկ», «երկհարկանի», «եռահարկ», then «տասը հարկանի». */
+const storeys = (n: number) => ({ 1: "միահարկ", 2: "երկհարկանի", 3: "եռահարկ" } as Record<number, string>)[n] ?? `${hyNumber(n)} հարկանի`;
 
 /** Voice-over script written from the listing facts. */
 function writeScript(p: Property, lang: Lang, agent: Agent | undefined, company: Company) {
@@ -49,14 +52,21 @@ function writeScript(p: Property, lang: Lang, agent: Agent | undefined, company:
   const money = (cur: "USD" | "AMD") => (lang === "hy" ? (cur === "USD" ? "ԱՄՆ դոլար" : "դրամ") : lang === "ru" ? (cur === "USD" ? "долларов США" : "драмов") : cur === "USD" ? "US dollars" : "drams");
   const price = `${f.num(p.price)} ${money(p.currency)}`;
   if (lang === "hy") {
-    const rooms = p.rooms && p.type !== "land" ? `${p.rooms} սենյականոց ` : "";
-    const floor = p.floor ? `, ${p.floor}-րդ հարկ${p.floors ? `՝ ${p.floors} հարկանի շենքում` : ""}` : "";
+    // Written for a voice: numbers in words, the phone digit by digit, Latin names in Armenian letters.
+    const rooms = p.rooms && p.type !== "land" ? `${hyNumber(p.rooms)} սենյականոց ` : "";
+    const company2 = hyLatin(company.name);
+    const agentHy = agent ? hyLatin(agentName) : "";
+    const priceHy = `${hyNumber(p.price)} ${p.currency === "USD" ? "դոլար" : "դրամ"}`;
     return [
       `${p.deal === "rent" ? "Վարձով է տրվում" : "Վաճառվում է"} ${rooms}${TYPE_WORD.hy[p.type]} ${hyIn(placeName)}։`,
-      `Մակերեսը՝ ${f.num(p.area)} քառակուսի մետր${floor}։`,
+      `Մակերեսը՝ ${hyNumber(p.area)} քառակուսի մետր։`,
+      p.type === "house"
+        ? (p.floors ? `Առանձնատունը ${storeys(p.floors)} է։` : "")
+        : p.floor ? `Գտնվում է ${hyOrdinal(p.floor)} հարկում${p.floors ? `, ${storeys(p.floors)} շենքում` : ""}։` : "",
       feats.length ? `Առանձնահատկություններ՝ ${feats.join(", ")}։` : "",
-      `Գինը՝ ${price}${p.deal === "rent" ? " ամսական" : ""}։`,
-      agent ? `Դիտման համար զանգահարեք ${company.name}-ի գործակալ ${agentName}ին՝ ${agent.phone}։` : `Դիտման համար զանգահարեք ${company.name}։`,
+      `Գինը՝ ${priceHy}${p.deal === "rent" ? " ամսական" : ""}։`,
+      agent ? `Դիտման համար զանգահարեք ${company2} ընկերության գործակալ ${agentHy}ին։` : `Դիտման համար զանգահարեք ${company2} ընկերություն։`,
+      agent?.phone ? `Հեռախոսահամարը՝ ${hyPhone(agent.phone)}։` : "",
     ].filter(Boolean).join(" ");
   }
   if (lang === "ru") {
